@@ -8,7 +8,6 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 const EXT_LINKS = [
   { label: "AAuth.dev", href: "https://aauth.dev" },
-  { label: "Web Agent Demo", href: "https://web-agent.aauth.dev" },
 ];
 
 function ExtLinkArrow() {
