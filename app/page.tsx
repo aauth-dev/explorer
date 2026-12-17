@@ -109,7 +109,7 @@ export default function HomePage() {
       <div className="space-y-4">
         <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
           <Shield className="h-3.5 w-3.5" />
-          <span>AAuth Protocol — Autonomous Authorization</span>
+          <span>AAuth Protocol 1.0 — OpenID Foundation AAuth Working Group</span>
         </div>
         <h1 className="text-4xl font-bold tracking-tight">Protocol Explorer</h1>
         <p className="max-w-2xl text-lg text-muted-foreground leading-relaxed">
@@ -185,7 +185,7 @@ export default function HomePage() {
             Spec reference
           </p>
           <span className="text-xs text-muted-foreground">
-            How AAuth profiles RFC 9421 and the Signature-Key draft
+            How AAuth profiles RFC 9421 and OpenID Signature Keys
           </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -43,7 +43,7 @@
           "crv": "P-256",
           "x": "YW5kcm9pZF9zdHJvbmdib3hfa2V5X3hfY29vcmQ",
           "y": "YW5kcm9pZF9zdHJvbmdib3hfa2V5X3lfY29vcmQ",
-          "kid": "urn:jkt:sha-256:8QfKjL9mN2pT5rU3vW7xY1zB4cD6eF8gH0iJ2kL4mN"
+          "kid": "urn:openid:sk:jkt:sha-256:8QfKjL9mN2pT5rU3vW7xY1zB4cD6eF8gH0iJ2kL4mN"
         },
         "ephemeral_key": {
           "kty": "OKP",
@@ -56,7 +56,7 @@
       "annotations": [
         "Android Keystore generates (or retrieves existing) P-256 key pair in StrongBox HSM — hardware-bound, unexportable.",
         "Agent also generates an ephemeral Ed25519 signing key in memory for HTTP message signatures.",
-        "The StrongBox key has a stable JWK thumbprint: urn:jkt:sha-256:<thumbprint>.",
+        "The StrongBox key has a stable JWK thumbprint: urn:openid:sk:jkt:sha-256:<thumbprint>.",
         "Per spec: durable key lifetime is bounded by the application install (months to years).",
         "Ephemeral key lifetime is bounded by the agent token (hours to a day)."
       ]
@@ -223,7 +223,7 @@
           "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpqa3Q6c2hhLTI1Njo4UWZLakw5bU4ycFQ1clUzdlc3eFkxekI0Y0Q2ZUY4Z0gwaUoya0w0bU4iLCJ0eXAiOiJqa3Qrand0In0.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJpYXQiOjE3MDAwMDAxMDAsImV4cCI6MTcwMDAwMDQwMCwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6IllXNWtjbTlwWkY5bGNHaGxiV1Z5WVd4ZmMybG5ibWx1WjE5clpYayIsImtpZCI6ImFuZHJvaWQtc2lnbmluZy1rZXktMSJ9fX0.c3Ryb25nYm94X3NpZ25hdHVyZV9wbGF5X2ludGVncml0eQ",
           "header": {
             "alg": "ES256",
-            "kid": "urn:jkt:sha-256:8QfKjL9mN2pT5rU3vW7xY1zB4cD6eF8gH0iJ2kL4mN",
+            "kid": "urn:openid:sk:jkt:sha-256:8QfKjL9mN2pT5rU3vW7xY1zB4cD6eF8gH0iJ2kL4mN",
             "typ": "jkt+jwt"
           },
           "payload": {
@@ -326,7 +326,7 @@
         "Body contains both the bootstrap_token (from PS) and the Play Integrity attestation.",
         "Agent provider verifies: (1) HTTP sig, (2) jkt-jwt StrongBox signature, (3) bootstrap_token via PS JWKS, (4) Play Integrity token against Google's verification API + nonce.",
         "Agent provider creates binding: (ps_url, user_sub) → aauth:local@agent.example.",
-        "Agent provider stores urn:jkt:sha-256:<strongbox-thumbprint> as the device credential on the binding.",
+        "Agent provider stores urn:openid:sk:jkt:sha-256:<strongbox-thumbprint> as the device credential on the binding.",
         "Issues aa-agent+jwt with dwk=aauth-agent.json bound to ephemeral key via cnf.jwk."
       ]
     },
@@ -369,13 +369,13 @@
         "message": "Bootstrap successful",
         "agent_id": "aauth:local@agent.example",
         "ps_url": "https://ps.example",
-        "device_credential": "urn:jkt:sha-256:8QfKjL9mN2pT5rU3vW7xY1zB4cD6eF8gH0iJ2kL4mN"
+        "device_credential": "urn:openid:sk:jkt:sha-256:8QfKjL9mN2pT5rU3vW7xY1zB4cD6eF8gH0iJ2kL4mN"
       },
       "tokens": [],
       "annotations": [
         "Bootstrap ceremony is complete.",
         "The binding (ps_url, user_sub) → aauth:local@agent.example is established at both PS and agent provider.",
-        "The StrongBox key thumbprint (urn:jkt:sha-256:...) is stored as the device credential.",
+        "The StrongBox key thumbprint (urn:openid:sk:jkt:sha-256:...) is stored as the device credential.",
         "Future token renewals use the StrongBox key to sign jkt-jwt proofs at refresh_endpoint — no PS involved."
       ]
     }

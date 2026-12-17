@@ -2,7 +2,7 @@
   "id": "delegation",
   "title": "Agent Tokens (sig=jwt)",
   "description": "An agent provider issues an aa-agent+jwt whose cnf.jwk is the agent's own public key — binding the token to the agent's signing key. The agent then signs requests using sig=jwt, embedding the agent token in Signature-Key. The resource verifies that the key used to sign matches cnf.jwk in the token, establishing the agent's identity.",
-  "spec_section": "§ Agent Tokens / sig=jwt",
+  "spec_section": "§ Agent Token",
   "category": "signing",
   "demo_phase": 6,
   "participants": [

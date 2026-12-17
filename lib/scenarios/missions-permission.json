@@ -1,7 +1,7 @@
 {
   "id": "missions-permission",
   "title": "Permission Endpoint",
-  "description": "The permission endpoint enables agents to request permission from the PS for actions **not governed by a remote resource** — tool calls, file writes, sending messages on behalf of the user. The spec says this MAY be used **with or without a mission** (§1015), and the without-mission case is the more important pitch: it lets the PS govern agent behavior **before any resources support AAuth**, giving users one chokepoint that sees every sensitive local action. The PS decides each request against its standing user policy and, if needed, defers to the user via the same `202 + AAuth-Requirement: interaction` pattern other AAuth endpoints use. Only `action` is required (§1025); `description`, `parameters`, and `mission` are optional. Toggle **With Mission** above to see how `approved_tools` (§1303) bypasses the endpoint entirely and how the request binds to a mission log.",
+  "description": "The permission endpoint enables agents to request permission from the PS for actions **not governed by a remote resource** — tool calls, file writes, sending messages on behalf of the user. The spec says this MAY be used **with or without a mission** (Permission Endpoint), and the without-mission case is the more important pitch: it lets the PS govern agent behavior **before any resources support AAuth**, giving users one chokepoint that sees every sensitive local action. The PS decides each request against its standing user policy and, if needed, defers to the user via the same `202 + AAuth-Requirement: interaction` pattern other AAuth endpoints use. Only `action` is required (Permission Request); `description`, `parameters`, and `mission` are optional. Toggle **With Mission** above to see how `approved_tools` (Mission Approval) bypasses the endpoint entirely and how the request binds to a mission log.",
   "spec_section": "§ Permission Endpoint",
   "category": "missions",
   "demo_phase": 13,
@@ -98,10 +98,10 @@
         ]
       },
       "annotations": [
-        "Agent signs the request with its agent token via Signature-Key: sig=jwt (§1021). No mission is bound — the request body has no `mission` field.",
-        "Only `action` is required (§1025). `description` and `parameters` are optional but recommended so the PS (and the user, if asked) can see what's being attempted.",
+        "Agent signs the request with its agent token via Signature-Key: sig=jwt (Agent Token Usage). No mission is bound — the request body has no `mission` field.",
+        "Only `action` is required (Permission Request). `description` and `parameters` are optional but recommended so the PS (and the user, if asked) can see what's being attempted.",
         "Without a mission, the PS evaluates against the user's **standing policy** at the PS — \"always allow SendEmail to my own domain\" is a reasonable default.",
-        "PS decides immediately and returns 200 `permission: \"granted\"` (§1055, §1068). PS SHOULD still record the request even without a mission (§1075)."
+        "PS decides immediately and returns 200 `permission: \"granted\"` (Permission Response). PS SHOULD still record the request even without a mission (Permission Endpoint)."
       ],
       "is_response": false
     },
@@ -150,7 +150,7 @@
         ]
       },
       "annotations": [
-        "No matching standing policy → the PS cannot decide alone and uses the standard deferred-response pattern (§1073).",
+        "No matching standing policy → the PS cannot decide alone and uses the standard deferred-response pattern (Deferred Responses).",
         "Same `202 + AAuth-Requirement: interaction` shape the token endpoint uses for consent — the agent doesn't need a new state machine.",
         "`Location` is the pending URL the agent polls; `url` + `code` in AAuth-Requirement point the user at the consent page (step 3).",
         "Agent waits Retry-After seconds before polling."
@@ -178,7 +178,7 @@
       "annotations": [
         "PS renders the consent page from the `code` in step 2's AAuth-Requirement header.",
         "Without a mission, the \"approve & remember\" affordance is how users build up standing policy over time — next time PublishToSocial comes in, it'll be granted in step 1.",
-        "Clarification chat (§912) MAY happen here if the user wants to ask the agent why it needs this."
+        "Clarification chat (Clarification Chat) MAY happen here if the user wants to ask the agent why it needs this."
       ],
       "is_response": false
     },
@@ -206,8 +206,8 @@
       "signature": null,
       "annotations": [
         "Polling at the pending URL follows the same pattern as the token endpoint — signed GET with the agent's key.",
-        "Once the user approves at the consent page, the next poll returns the final `permission: \"granted\"` response (§1068).",
-        "Agent now SHOULD perform the action and MAY log it. Without a mission there's no mission log, but the PS may still keep its own audit trail of permission decisions (§1075)."
+        "Once the user approves at the consent page, the next poll returns the final `permission: \"granted\"` response (Permission Response).",
+        "Agent now SHOULD perform the action and MAY log it. Without a mission there's no mission log, but the PS may still keep its own audit trail of permission decisions (Permission Endpoint)."
       ],
       "is_response": false
     },
@@ -243,8 +243,8 @@
       "tokens": [],
       "signature": null,
       "annotations": [
-        "PS can deny without bothering the user when standing policy explicitly forbids the action (§1069).",
-        "`reason` is a Markdown string the agent can surface to its user or log (§1069).",
+        "PS can deny without bothering the user when standing policy explicitly forbids the action (Permission Response).",
+        "`reason` is a Markdown string the agent can surface to its user or log (Permission Response).",
         "This is the value prop of the no-mission case: a single chokepoint where the user pre-declares \"never let any agent do X\" and the PS enforces it."
       ],
       "is_response": false
@@ -460,7 +460,7 @@
         },
         "annotations": [
           "Publishing externally is outside `approved_tools` AND outside the spirit of \"analyze and report internally,\" so the PS cannot decide alone.",
-          "Standard deferred-response pattern (§1073) — same shape as the no-mission case.",
+          "Standard deferred-response pattern (Deferred Responses) — same shape as the no-mission case.",
           "User consent prompt may include an \"add to approved_tools\" affordance — but that produces a NEW s256 (mission supersession, see Out-of-Bounds demo)."
         ],
         "is_response": false
@@ -513,7 +513,7 @@
         "signature": null,
         "annotations": [
           "Polling pattern is identical to the no-mission case — same pending URL semantics.",
-          "Final response: `permission: \"granted\"`. The original request, the user's decision, and this response are all recorded in the mission log (§1075).",
+          "Final response: `permission: \"granted\"`. The original request, the user's decision, and this response are all recorded in the mission log (Permission Endpoint).",
           "Agent SHOULD now perform the action and call /audit to log the outcome — see Audit Endpoint demo."
         ],
         "is_response": false

@@ -82,8 +82,7 @@
       "annotations": [
         "The agent fetches PS well-known metadata to discover the endpoints it needs.",
         "mission_endpoint is where the agent proposes missions, and where it later POSTs updates and its completion proposal at {mission_endpoint}/{mission_s256}.",
-        "person_token_endpoint is REQUIRED in -11: every PS MUST publish one and MUST issue person tokens from it.",
-        "auth_token_endpoint was called token_endpoint before -11.",
+        "person_token_endpoint is REQUIRED: every PS MUST publish one and MUST issue person tokens from it.",
         "mission_control_endpoint is the control plane — where parties other than the owning agent read and manage missions. Its operations are left to a companion specification."
       ],
       "is_response": false
@@ -235,7 +234,7 @@
         "PS displays the mission description and full tool list for review.",
         "User reads what the agent intends to do and which tools it will use.",
         "User clicks Approve — PS marks the mission as approved.",
-        "Per §1224 the PS or user MAY refine the description/tools here before approval — the approved blob can differ from the proposal."
+        "Per Mission Approval the PS or user MAY refine the description/tools here before approval — the approved blob can differ from the proposal."
       ],
       "is_response": false
     },
@@ -301,7 +300,7 @@
       "signature": null,
       "annotations": [
         "The person approved — the next poll returns 200 with the approval response.",
-        "The response is {s256, mission, capabilities, person_tokens}. It is NOT the bare blob: -11 moved the blob into a base64url `mission` member so the digest covers an unambiguous byte sequence.",
+        "The response is {s256, mission, capabilities, person_tokens}. It is NOT the bare blob: the blob travels as a base64url `mission` member so the digest covers an unambiguous byte sequence.",
         "The agent decodes `mission`, computes SHA-256 over the decoded bytes, and compares the unpadded base64url result to `s256`. Verification is a SHOULD, and the agent may then store the mission however it likes.",
         "capabilities is NOT part of the blob and is not covered by the digest. It says whether the PS can currently reach the person — this moment, not a term of the mission.",
         "person_tokens is present because the proposal named `resources`: one mission-scoped person token per approved resource, each carrying mission_s256, sparing the agent a request each.",

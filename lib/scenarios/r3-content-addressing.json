@@ -2,7 +2,7 @@
   "id": "r3-content-addressing",
   "title": "Content Addressing & User Consent",
   "description": "The R3 document's display section drives informed user consent — the resource describes what IT does, including irreversible actions. The agent's Person Server (PS) fetches the R3 document and presents it to the user before approving. The r3_s256 hash baked into the final auth token creates a permanent, content-addressed audit record: even if the resource later updates the document at the same URI, the approved semantics are pinned forever.",
-  "spec_section": "R3 §5 — R3 Document, §6 — Auth Token Extensions",
+  "spec_section": "R3 § R3 Document / § Auth Token Extensions",
   "category": "r3",
   "participants": [
     {
@@ -44,7 +44,7 @@
       },
       "request_body": {
         "r3_operations": {
-          "vocabulary": "urn:aauth:vocabulary:mcp",
+          "vocabulary": "urn:openid:aauth:vocabulary:mcp",
           "operations": [
             {
               "tool": "create_calendar_event"
@@ -210,7 +210,7 @@
         "Cache-Control": "immutable"
       },
       "response_body": {
-        "vocabulary": "urn:aauth:vocabulary:mcp",
+        "vocabulary": "urn:openid:aauth:vocabulary:mcp",
         "operations": [
           {
             "tool": "create_calendar_event"
@@ -228,7 +228,7 @@
       },
       "tokens": [],
       "r3_document": {
-        "vocabulary": "urn:aauth:vocabulary:mcp",
+        "vocabulary": "urn:openid:aauth:vocabulary:mcp",
         "operations": [
           {
             "tool": "create_calendar_event"
@@ -247,7 +247,7 @@
       "annotations": [
         "The PS fetches the R3 document to populate the consent UI. Agents cannot fetch this endpoint — only the PS, or the AS in four-party.",
         "The PS hashes the bytes it received and compares to r3_s256 from the resource token. Mismatch → reject.",
-        "There is no version field: -02 removed it. A reader ignores members it does not recognize, and the digest is what pins the semantics.",
+        "There is no version field. A reader ignores members it does not recognize, and the digest is what pins the semantics.",
         "display is written by the resource — what IT does — not by the agent.",
         "display.irreversible is the field that makes the PS require explicit approval rather than deciding on policy alone."
       ]
@@ -335,7 +335,7 @@
             "r3_uri": "https://calendar.example.com/r3/7c8y_bd59q9fc9rm",
             "r3_s256": "7c8Y_BD59Q9FC9rml9BURuiBPGaolZ1OHUB1N-KZZN8",
             "r3_granted": {
-              "vocabulary": "urn:aauth:vocabulary:mcp",
+              "vocabulary": "urn:openid:aauth:vocabulary:mcp",
               "operations": [
                 {
                   "tool": "create_calendar_event"

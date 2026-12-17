@@ -1,7 +1,7 @@
 {
   "id": "missions-audit",
   "title": "Audit Endpoint",
-  "description": "The audit endpoint enables agents to log actions they performed — providing the PS with a record for governance and monitoring that feeds the mission log. The agent POSTs a signed audit entry after performing an action, the PS responds 201 Created, and the audit is fire-and-forget (the agent SHOULD NOT block on the response). The audit endpoint REQUIRES a mission — there is no audit outside a mission context (§1046).",
+  "description": "The audit endpoint enables agents to log actions they performed — providing the PS with a record for governance and monitoring that feeds the mission log. The agent POSTs a signed audit entry after performing an action, the PS responds 201 Created, and the audit is fire-and-forget (the agent SHOULD NOT block on the response). The audit endpoint REQUIRES a mission — there is no audit outside a mission context (Audit Endpoint).",
   "spec_section": "§ Audit Endpoint / § Mission Log",
   "category": "missions",
   "demo_phase": 14,
@@ -121,7 +121,7 @@
       },
       "annotations": [
         "The agent signs the request with its agent token (Signature-Key: sig=jwt).",
-        "mission_s256 and action are REQUIRED. In -11 the mission is named by a bare digest — the {approver, s256} object is gone from every request and every token.",
+        "mission_s256 and action are REQUIRED. The mission is named by its bare digest in every request and every token.",
         "description, parameters and result are OPTIONAL but make the record useful.",
         "The audit endpoint requires a mission. There is no audit outside a mission context.",
         "The PS returns 201 Created — audit is fire-and-forget; the agent SHOULD NOT block on it."
@@ -174,8 +174,8 @@
       },
       "annotations": [
         "Second audit record: the agent logs the ReportWriter action against the same mission.",
-        "Each audit entry stands alone — the PS records them in order as part of the mission log (§1277).",
-        "PS MAY use audit records to detect anomalous behavior, alert the user, or revoke the mission (§1094)."
+        "Each audit entry stands alone — the PS records them in order as part of the mission log (Mission Log).",
+        "PS MAY use audit records to detect anomalous behavior, alert the user, or revoke the mission (Audit Endpoint)."
       ],
       "is_response": false
     },
@@ -219,7 +219,7 @@
       "annotations": [
         "The person accepted the agent's completion proposal earlier, so the mission is terminated.",
         "Any PS request naming a mission that is no longer active returns 403 mission_terminated.",
-        "-11 folded mission_expired back into this one error and added an OPTIONAL termination_reason, because the reason set is open: an agent keys its behaviour on mission_terminated and reads the reason for context.",
+        "There is one error, mission_terminated, with an OPTIONAL termination_reason, because the reason set is open: an agent keys its behaviour on mission_terminated and reads the reason for context.",
         "The agent must propose a new mission to continue governed work.",
         "The PS retains the mission log for audit after termination."
       ],

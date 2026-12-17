@@ -74,7 +74,7 @@ const MODES = [
     flow: [
       { arrow: "Agent → PS", note: "Person token for this resource" },
       { arrow: "Agent → Resource", note: "POST authorization_endpoint w/ person token" },
-      { arrow: "Resource → Agent", note: "Resource token (aud=PS) — copies ps, sub, person_token_jti" },
+      { arrow: "Resource → Agent", note: "Resource token (aud=PS) — copies ps, sub, presented_jti" },
       { arrow: "Agent → PS", note: "POST auth_token_endpoint w/ resource token" },
       { arrow: "PS → Agent", note: "Auth token (iss=PS, dwk=aauth-person.json)" },
       { arrow: "Agent → Resource", note: "Present auth token → 200" },

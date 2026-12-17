@@ -1,3 +1,17 @@
+# AAuth Protocol Explorer
+
+An interactive visualizer for the AAuth protocol: signing, the five resource access modes, missions, call and interaction chaining, and Rich Resource Requests (R3).
+
+The specifications are developed by the [OpenID Foundation AAuth Working Group](https://openid.net/wg/aauth/). The explorer tracks:
+
+- [AAuth Protocol 1.0](https://openid.net/specs/aauth-protocol-1_0.html) ([openid/aauth-protocol](https://github.com/openid/aauth-protocol))
+- [OpenID Signature Keys 1.0](https://openid.net/specs/openid-signature-keys-1_0.html) ([openid/signature-keys](https://github.com/openid/signature-keys))
+- [AAuth Rich Resource Requests (R3) 1.0](https://openid.net/specs/aauth-r3-1_0.html) ([openid/aauth-r3](https://github.com/openid/aauth-r3))
+
+AAuth Bootstrap is informational and stays at [dickhardt/AAuth](https://github.com/dickhardt/AAuth).
+
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

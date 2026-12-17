@@ -26,7 +26,7 @@ const WITHOUT = {
       aud: "https://as.example",
       ps: "https://ps.example",
       sub: "8f14e45fceea167a5a36dedd4bea2543",
-      person_token_jti: "pt-32d653",
+      presented_jti: "pt-32d653",
       agent_jkt: "tcP75aIbpvVmzZ0P…",
       scope: "read",
     },
@@ -78,7 +78,7 @@ const WITH = {
       aud: "https://as.example",
       ps: "https://ps.example",
       sub: "8f14e45fceea167a5a36dedd4bea2543",
-      person_token_jti: "pt-32d653",
+      presented_jti: "pt-32d653",
       agent_jkt: "tcP75aIbpvVmzZ0P…",
       scope: "read",
       mission_s256: S256,
@@ -131,10 +131,10 @@ export default function MissionsComparePage() {
         <p className="text-muted-foreground max-w-2xl">
           Missions are an optional governance layer that works with any resource access mode that
           has a Person Server. They add one claim — <code className="font-mono">mission_s256</code> —
-          to every token in the chain, without changing the signing or federation mechanics. In -11
-          a mission reaches a resource only inside a PS-issued token: the{" "}
-          <code className="font-mono">AAuth-Mission</code> header and its IANA registration were
-          both removed, so the mission is no longer something the agent asserts.
+          to the person, resource and auth tokens, without changing the signing or federation
+          mechanics. A mission reaches a resource only inside a PS-issued token: the{" "}
+          <code className="font-mono">AAuth-Mission</code> header is gone, so the mission is never
+          something the agent asserts.
         </p>
       </div>
 
