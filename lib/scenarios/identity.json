@@ -57,7 +57,7 @@
       "request_headers": {
         "Host": "api.example",
         "Signature-Key": "sig=jwks_uri;id=\"https://agent.example\";kid=\"agent-key-1\"",
-        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000;alg=\"ed25519\"",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
         "Signature": "sig=:AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg:"
       },
       "request_body": null,
@@ -73,9 +73,9 @@
         {
           "name": "Agent Token",
           "typ": "aa-agent+jwt",
-          "raw": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFnZW50LWtleS0xIiwidHlwIjoiYWEtYWdlbnQrand0In0.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6IjRmZDk0NTczLTgxYzQtNDE1Yy1hMzJlLThkMTkwNjY0ZDM3YSIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJtTVRLVFVzMXN5YlZxeEVkdHBNa2FoTy02VnlGRk1pMUpCZTdTQThoT2E4Iiwia2lkIjoiYWdlbnQta2V5LTEifX0sImlhdCI6MTc3NjIyMjg5NCwiZXhwIjoxNzc2MjI2NDk0fQ.usKCURjsF74Gi423xuubqNzwbbU_wujxBwtWYFGpf-hZ9GZ2sJ0-sd9aj1Kw7VkFDmiLfwJcOxDvSNhDhx26Bg",
+          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6IjRmZDk0NTczLTgxYzQtNDE1Yy1hMzJlLThkMTkwNjY0ZDM3YSIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJtTVRLVFVzMXN5YlZxeEVkdHBNa2FoTy02VnlGRk1pMUpCZTdTQThoT2E4Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.onj433P2tcDZhCH9exz1jdBJLUOoOVbPSWWown6zl-x94GhPokC0gunRGGqMdxlMv78jegNYtoaR6c1xp4tpBw",
           "header": {
-            "alg": "EdDSA",
+            "alg": "Ed25519",
             "kid": "agent-key-1",
             "typ": "aa-agent+jwt"
           },
@@ -89,7 +89,8 @@
                 "kty": "OKP",
                 "crv": "Ed25519",
                 "x": "mMTKTUs1sybVqxEdtpMkahO-6VyFFMi1JBe7SA8hOa8",
-                "kid": "agent-key-1"
+                "kid": "agent-key-1",
+                "alg": "Ed25519"
               }
             },
             "iat": 1776222894,
@@ -100,8 +101,8 @@
       ],
       "signature": {
         "scheme": "jwks_uri",
-        "signature_base": "\"@method\": GET\n\"@authority\": api.example\n\"@path\": /data-jwks\n\"signature-key\": sig=jwks_uri;id=\"https://agent.example\";kid=\"agent-key-1\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000;alg=\"ed25519\"",
-        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000;alg=\"ed25519\"",
+        "signature_base": "\"@method\": GET\n\"@authority\": api.example\n\"@path\": /data-jwks\n\"signature-key\": sig=jwks_uri;id=\"https://agent.example\";kid=\"agent-key-1\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
         "signature_key": "sig=jwks_uri;id=\"https://agent.example\";kid=\"agent-key-1\"",
         "covered_components": [
           "@method",
@@ -170,7 +171,8 @@
             "kty": "OKP",
             "crv": "Ed25519",
             "x": "mMTKTUs1sybVqxEdtpMkahO-6VyFFMi1JBe7SA8hOa8",
-            "kid": "agent-key-1"
+            "kid": "agent-key-1",
+            "alg": "Ed25519"
           }
         ]
       },

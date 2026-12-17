@@ -36,10 +36,6 @@ export function MissionBlobViewer({ mission }: MissionBlobViewerProps) {
             </p>
             <div className="mt-2 grid grid-cols-1 gap-1 text-[10px] font-mono text-muted-foreground">
               <div className="flex items-baseline gap-2 rounded bg-muted/30 px-2 py-1">
-                <span className="shrink-0 text-muted-foreground/70">approver</span>
-                <span className="break-all">{mission.approver}</span>
-              </div>
-              <div className="flex items-baseline gap-2 rounded bg-muted/30 px-2 py-1">
                 <span className="shrink-0 text-muted-foreground/70">agent</span>
                 <span className="break-all">{mission.agent}</span>
               </div>
@@ -61,8 +57,8 @@ export function MissionBlobViewer({ mission }: MissionBlobViewerProps) {
               )}
             </div>
             <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground/70">
-              The blob is what the digest covers. <span className="font-mono">approver</span> lives
-              here and nowhere else — no token carries it.
+              The blob is what the digest covers. It carries no approver: the approver is always
+              the PS that issued the <span className="font-mono">s256</span>.
             </p>
           </div>
 

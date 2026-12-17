@@ -64,7 +64,7 @@ const SCHEMES = [
     tierBorder: "border-green-500/40",
     summary:
       "A signed JWT (with iss + dwk) carries the public key in its cnf claim. Verifier checks the JWT, then verifies the HTTP signature with the cnf key.",
-    example: 'sig=jwt;jwt="eyJhbGciOiJFZERTQSIsInR5cCI6ImFhLWFnZW50K2p3dCJ9…"',
+    example: 'sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiYWEtYWdlbnQrand0In0…"',
     whenUsed:
       "Agent tokens (aa-agent+jwt), resource tokens (aa-resource+jwt), and auth tokens (aa-auth+jwt) are all presented this way.",
     trust:

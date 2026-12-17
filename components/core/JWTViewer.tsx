@@ -21,7 +21,6 @@ const CLAIM_TOOLTIPS: Record<string, string> = {
   ps: "The person's Person Server. In a resource token, the iss of the person token the resource verified. In an auth token, the PS the person is represented by — and where an intermediary routes a downstream request.",
   scope: "Authorized scope/permissions granted by this token",
   mission_s256: "The mission this token was issued under: the unpadded base64url SHA-256 of the approved mission blob's bytes. It is the only way a mission reaches a resource; there is no AAuth-Mission header.",
-  approver: "HTTPS URL of the entity that approved the mission. A mission blob member; it appears in no token.",
   s256: "The mission identifier — the digest of the exact bytes the PS persisted as the mission blob",
   tenant: "Tenant identifier declaring the organization the person belongs to. Organizational context, not part of the identifier, which is (iss, sub).",
   account: "The account at the resource this authorization is for, in the resource's own namespace",

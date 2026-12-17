@@ -53,7 +53,6 @@ const WITH = {
       Signature: "sig=:base64url…:",
     },
     missionBlob: {
-      approver: "https://ps.example",
       agent: "aauth:local@agent.example",
       approved_at: "2026-04-14T17:14:54Z",
       expires_at: "2026-05-14T17:14:54Z",
