@@ -1,7 +1,7 @@
 {
   "id": "interaction-chaining",
   "title": "Interaction Chaining (202 Bubbles Back)",
-  "description": "R1 calls R2, but the downstream authorization needs the person's consent. Instead of blocking, R1 returns its own 202 to the original agent with an interaction URL that redirects through R1. The agent polls R1; R1 polls its downstream request in parallel. Once the person consents, R1 gets the auth token, completes the R2 call, and the agent's next poll returns the combined result.",
+  "description": "R1 calls R2, but the downstream authorization needs the person's consent. When R1's token request comes back 202 with requirement=interaction, R1 answers the original agent with a 202 of its own: its own pending URL and its own interaction code. The person opens R1's interaction URL and is redirected to AS2. R1 polls the PS; once the person consents, R1 gets the auth token, completes the R2 call, and the agent's next poll returns the combined result.",
   "spec_section": "§ Interaction Chaining",
   "category": "advanced",
   "demo_phase": 9,
@@ -41,40 +41,40 @@
     "title": "Interaction Chain Timeline",
     "events": [
       {
-        "step": 1,
-        "status": 202,
-        "label": "R1 bubbles 202 to agent",
-        "detail": "R1 needs R2 consent — proxies the interaction URL back to the agent"
-      },
-      {
         "step": 4,
         "status": 202,
-        "label": "AS2 requires user consent",
-        "detail": "R1 submits R2 resource token to AS2; AS2 returns 202 + interaction URL"
+        "label": "Downstream needs the person",
+        "detail": "R1 asks the PS for an R2 auth token; the PS federates to AS2, which needs consent. The PS returns 202 with AS2's interaction URL."
       },
       {
         "step": 5,
-        "status": 302,
-        "label": "Agent’s interact URL → AS2",
-        "detail": "User visits R1’s interact URL; R1 redirects to AS2’s consent page"
+        "status": 202,
+        "label": "R1 returns its own 202",
+        "detail": "R1 answers the agent with its own pending URL and its own interaction code."
       },
       {
         "step": 6,
-        "status": 200,
-        "label": "User approves at AS2",
-        "detail": "User consents to R1 accessing R2 on the agent’s behalf"
+        "status": 302,
+        "label": "R1's interaction URL → AS2",
+        "detail": "The person opens R1's interaction URL; R1 redirects to AS2's consent page."
       },
       {
         "step": 7,
         "status": 200,
-        "label": "R1 gets auth token from AS2",
-        "detail": "R1 polls AS2 and receives chained auth token for R2"
+        "label": "Person approves at AS2",
+        "detail": "The person consents to R1 accessing R2."
       },
       {
         "step": 8,
         "status": 200,
-        "label": "Agent gets final result",
-        "detail": "Agent polls R1 and receives the combined result"
+        "label": "R1 gets the R2 auth token",
+        "detail": "R1 polls the PS and receives the AS2-issued auth token."
+      },
+      {
+        "step": 10,
+        "status": 200,
+        "label": "Agent gets the result",
+        "detail": "The agent polls R1 and receives the combined result."
       }
     ]
   },
@@ -83,10 +83,12 @@
       "step": 1,
       "from": "agent",
       "to": "r1",
-      "label": "Agent → R1 with auth token → R1 bubbles 202",
+      "label": "Agent → R1 with auth token → R1 must call R2 first",
       "method": "GET",
       "url": "https://api.example/data",
       "request_headers": {
+        "Host": "api.example",
+        "Prefer": "wait=10",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMxLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ…\"",
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
         "Signature": "sig=:ZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRk:"
@@ -97,7 +99,8 @@
         "Location": "https://api.example/pending/r1_chain_9a2f",
         "Retry-After": "0",
         "Cache-Control": "no-store",
-        "AAuth-Requirement": "requirement=interaction; url=\"https://api.example/interact?code=R1C9-A2F7\"; code=\"R1C9-A2F7\""
+        "Content-Type": "application/json",
+        "AAuth-Requirement": "requirement=interaction; url=\"https://api.example/interact\"; code=\"R1C9-A2F7\""
       },
       "response_body": {
         "status": "pending"
@@ -132,7 +135,7 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "jgOiLDIGo4TiSjiL9tEIvkFIR4qX6r7GytzA4MQRatCIHDPT9WimFNGrokkFR1RiUmM0EaoZwx254O2Or6LpBQ"
+          "signature_b64": "MzDV_gelvOIyW3zbuSVf8VxGllBOk9k2rvmlR5wL0pyMNf5HwPxEoBrWsaUVzy1QkMUdTq4yg7X2QoDZWQJxDQ"
         }
       ],
       "signature": {
@@ -148,12 +151,12 @@
         ]
       },
       "annotations": [
-        "The agent accesses R1 with its AS1-issued auth token (sig=jwt).",
-        "R1 needs data from R2, and the downstream authorization is going to need the person.",
-        "R1 bubbles the 202 back: its own pending URL plus an interaction URL pointing at R1.",
-        "A resource acting as an agent MUST return its own 202 with its own AAuth-Requirement and its own Location — it cannot hand the caller someone else's pending URL."
+        "The agent accesses R1 with its AS1-issued auth token (sig=jwt), willing to wait (Prefer: wait=10).",
+        "R1 needs data from R2 to answer, so it acts as an agent downstream (steps 2–4) before it responds.",
+        "R1 does not know yet that the person will be needed. Its answer to this request comes in step 5, once the downstream token request comes back 202 with requirement=interaction."
       ],
-      "is_response": false
+      "is_response": false,
+      "response_later": true
     },
     {
       "step": 2,
@@ -165,7 +168,7 @@
       "request_headers": {
         "Host": "ps.example",
         "Content-Type": "application/json",
-        "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+        "Content-Digest": "sha-256=:GTailAIMKmLUI8x5GsqBlUBq2HS5e2Egi/NqcuPnv7Q=:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicjEta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
         "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:"
@@ -211,7 +214,7 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "cGVyc29uVG9rZW5TaWduYXR1cmVJc3N1ZWRCeVRoZVBlcnNvblNlcnZlckV4YW1wbGVWYWx1ZQ"
+          "signature_b64": "iL0YdkURFJhvra5fBA2yp1CafP8WMq6Vai6Jg1CEa35kE-qOvqgrBz03-v1lb8MZ5an2dRlwtZtkjUzfpONSBg"
         },
         {
           "name": "R1 Agent Token",
@@ -240,12 +243,12 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "UjFBZ2VudFRva2VuU2lnbmF0dXJlSXNzdWVkQnlSMUFzSXRzT3duQWdlbnRQcm92aWRlcg"
+          "signature_b64": "zRdTRpyvQU5BR6LAl7hWPjL6HL4fIzfrrlr4wF4XMC4pux-3LDx1M-4jWqB_Ur65jBM8E3JgKNpOFGvnxyD4CQ"
         }
       ],
       "signature": {
         "scheme": "jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /person\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicjEta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
+        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /person\n\"content-type\": application/json\n\"content-digest\": sha-256=:GTailAIMKmLUI8x5GsqBlUBq2HS5e2Egi/NqcuPnv7Q=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicjEta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
         "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicjEta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "covered_components": [
@@ -313,7 +316,7 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "cGVyc29uVG9rZW5TaWduYXR1cmVJc3N1ZWRCeVRoZVBlcnNvblNlcnZlckV4YW1wbGVWYWx1ZQ"
+          "signature_b64": "iL0YdkURFJhvra5fBA2yp1CafP8WMq6Vai6Jg1CEa35kE-qOvqgrBz03-v1lb8MZ5an2dRlwtZtkjUzfpONSBg"
         },
         {
           "name": "R2 Resource Token",
@@ -337,7 +340,7 @@
             "iat": 1776222894,
             "exp": 1776223194
           },
-          "signature_b64": "Xt0E-YRp9tvXXT9mi7dX4xTcMbn7F1HCKJOZjD-CiRI3AJGzrGpgk7s09Ohep9uq-gOajX_n_N0D-6gN3bcmDw"
+          "signature_b64": "dAmLlpm5zXmbqxbZCoQApsz0lTugNk2OhpqdH_6ORmhPI1dV9OwPZUqMOu3pMZNIaFBEa9QX-2L3QOwWmOK6Cw"
         }
       ],
       "signature": {
@@ -363,19 +366,20 @@
       "step": 4,
       "from": "r1",
       "to": "ps",
-      "label": "R1 → PS: POST /auth-token {resource_token, upstream_token} → 202",
+      "label": "R1 → PS: POST /auth-token {resource_token, presented_token, upstream_token} → 202",
       "method": "POST",
       "url": "https://ps.example/auth-token",
       "request_headers": {
         "Host": "ps.example",
         "Content-Type": "application/json",
-        "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+        "Content-Digest": "sha-256=:sR+kG1OUMdt9ZmkKg8BHK9l7R/wULZhrmbgEVuTE2mY=:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicjEta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000180",
         "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:"
       },
       "request_body": {
         "resource_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicjIta2V5LTEiLCJ0eXAiOiJhYS1yZXNvdXJjZStqd3QifQ…",
+        "presented_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0.eyJpc3MiOiJodHRwczovL3BzLmV4YW1wbGUiLCJkd2siOiJhYXV0aC1wZXJzb24uanNvbiIsImF1ZCI6Imh0dHBzOi8vcmVzb3VyY2UyLmV4YW1wbGUiLCJzdWIiOiJjNGNhNDIzOGEwYjkyMzgyMGRjYzUwOWE2Zjc1ODQ5YiIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUY1BVaUlBcUJXN21DeVViNmJ4VFJ6b0tQdFJZR0dQMnhGNHlCUjVzejIwIiwia2lkIjoicjEta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJqdGkiOiJwdC00YTkyODUiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.iL0YdkURFJhvra5fBA2yp1CafP8WMq6Vai6Jg1CEa35kE-qOvqgrBz03-v1lb8MZ5an2dRlwtZtkjUzfpONSBg",
         "upstream_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMxLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ…"
       },
       "response_status": 202,
@@ -389,10 +393,64 @@
       "response_body": {
         "status": "pending"
       },
-      "tokens": [],
+      "tokens": [
+        {
+          "name": "R2 Resource Token",
+          "typ": "aa-resource+jwt",
+          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicjIta2V5LTEiLCJ0eXAiOiJhYS1yZXNvdXJjZStqd3QifQ.eyJpc3MiOiJodHRwczovL3Jlc291cmNlMi5leGFtcGxlIiwiZHdrIjoiYWF1dGgtcmVzb3VyY2UuanNvbiIsImF1ZCI6Imh0dHBzOi8vYXMyLmV4YW1wbGUiLCJqdGkiOiI1MjBjOWFkOS1iMmM0LTRlMGMtYjQ0Yy0wN2Y1NWEzMWRlZTAiLCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsInN1YiI6ImM0Y2E0MjM4YTBiOTIzODIwZGNjNTA5YTZmNzU4NDliIiwicHJlc2VudGVkX2p0aSI6InB0LTRhOTI4NSIsImFnZW50X2prdCI6InRpSHNoNTZxZXFtV2EwbUpkRlVoUmotMm8tZ09tWmd2UzNBR2F1cVFlT0UiLCJzY29wZSI6InJlYWQiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyMzE5NH0.dAmLlpm5zXmbqxbZCoQApsz0lTugNk2OhpqdH_6ORmhPI1dV9OwPZUqMOu3pMZNIaFBEa9QX-2L3QOwWmOK6Cw",
+          "header": {
+            "alg": "Ed25519",
+            "kid": "r2-key-1",
+            "typ": "aa-resource+jwt"
+          },
+          "payload": {
+            "iss": "https://resource2.example",
+            "dwk": "aauth-resource.json",
+            "aud": "https://as2.example",
+            "jti": "520c9ad9-b2c4-4e0c-b44c-07f55a31dee0",
+            "ps": "https://ps.example",
+            "sub": "c4ca4238a0b923820dcc509a6f75849b",
+            "presented_jti": "pt-4a9285",
+            "agent_jkt": "tiHsh56qeqmWa0mJdFUhRj-2o-gOmZgvS3AGauqQeOE",
+            "scope": "read",
+            "iat": 1776222894,
+            "exp": 1776223194
+          },
+          "signature_b64": "dAmLlpm5zXmbqxbZCoQApsz0lTugNk2OhpqdH_6ORmhPI1dV9OwPZUqMOu3pMZNIaFBEa9QX-2L3QOwWmOK6Cw"
+        },
+        {
+          "name": "Person Token (R2)",
+          "typ": "aa-person+jwt",
+          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0.eyJpc3MiOiJodHRwczovL3BzLmV4YW1wbGUiLCJkd2siOiJhYXV0aC1wZXJzb24uanNvbiIsImF1ZCI6Imh0dHBzOi8vcmVzb3VyY2UyLmV4YW1wbGUiLCJzdWIiOiJjNGNhNDIzOGEwYjkyMzgyMGRjYzUwOWE2Zjc1ODQ5YiIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUY1BVaUlBcUJXN21DeVViNmJ4VFJ6b0tQdFJZR0dQMnhGNHlCUjVzejIwIiwia2lkIjoicjEta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJqdGkiOiJwdC00YTkyODUiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.iL0YdkURFJhvra5fBA2yp1CafP8WMq6Vai6Jg1CEa35kE-qOvqgrBz03-v1lb8MZ5an2dRlwtZtkjUzfpONSBg",
+          "header": {
+            "alg": "Ed25519",
+            "kid": "ps-key-1",
+            "typ": "aa-person+jwt"
+          },
+          "payload": {
+            "iss": "https://ps.example",
+            "dwk": "aauth-person.json",
+            "aud": "https://resource2.example",
+            "sub": "c4ca4238a0b923820dcc509a6f75849b",
+            "cnf": {
+              "jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "TcPUiIAqBW7mCyUb6bxTRzoKPtRYGGP2xF4yBR5sz20",
+                "kid": "r1-key-1",
+                "alg": "Ed25519"
+              }
+            },
+            "jti": "pt-4a9285",
+            "iat": 1776222894,
+            "exp": 1776226494
+          },
+          "signature_b64": "iL0YdkURFJhvra5fBA2yp1CafP8WMq6Vai6Jg1CEa35kE-qOvqgrBz03-v1lb8MZ5an2dRlwtZtkjUzfpONSBg"
+        }
+      ],
       "signature": {
         "scheme": "jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /auth-token\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicjEta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000180",
+        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /auth-token\n\"content-type\": application/json\n\"content-digest\": sha-256=:sR+kG1OUMdt9ZmkKg8BHK9l7R/wULZhrmbgEVuTE2mY=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicjEta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000180",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000180",
         "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicjEta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "covered_components": [
@@ -405,15 +463,43 @@
         ]
       },
       "annotations": [
-        "R1 submits the R2 resource token and the upstream auth token to the PS named by the upstream token's ps claim.",
+        "R1 submits the R2 resource token, the person token it presented to R2 (presented_token), and the upstream auth token to the PS named by the upstream token's ps claim.",
         "The PS federates to AS2, which needs the person's consent before it will issue.",
         "The PS relays AS2's interaction requirement back to R1 as its own 202, with the AS2 interaction URL and code.",
-        "R1 keeps the PS pending URL for polling. It already handed the original agent an interaction URL of its own in step 1."
+        "R1 keeps the PS pending URL for its own polling. The agent never sees it: R1 must give the agent a pending URL and interaction code of its own (step 5)."
       ],
       "is_response": false
     },
     {
       "step": 5,
+      "from": "r1",
+      "to": "agent",
+      "label": "R1 → Agent: 202 with its own interaction code and pending URL",
+      "method": "→",
+      "url": "https://api.example/data (response)",
+      "request_headers": {},
+      "request_body": null,
+      "response_status": 202,
+      "response_headers": {
+        "Location": "https://api.example/pending/r1_chain_9a2f",
+        "Retry-After": "0",
+        "Cache-Control": "no-store",
+        "Content-Type": "application/json",
+        "AAuth-Requirement": "requirement=interaction; url=\"https://api.example/interact\"; code=\"R1C9-A2F7\""
+      },
+      "response_body": {
+        "status": "pending"
+      },
+      "tokens": [],
+      "annotations": [
+        "Now R1 answers the agent's step 1 request. A resource acting as an agent that receives requirement=interaction MUST return its own 202, with its own AAuth-Requirement, its own interaction code, and its own Location.",
+        "It cannot hand the caller the PS's pending URL or AS2's code. The interaction url is R1's own (https, no query): the agent sends the person to {url}?code=R1C9-A2F7.",
+        "The agent polls R1's pending URL. R1 polls the PS in parallel."
+      ],
+      "is_response": true
+    },
+    {
+      "step": 6,
       "from": "user",
       "to": "r1",
       "label": "User opens R1 /interact → 302 redirect to AS2",
@@ -431,14 +517,14 @@
       "tokens": [],
       "signature": null,
       "annotations": [
-        "The person visits R1's /interact URL — the one the agent was given in step 1.",
+        "The person visits R1's /interact URL — the one the agent was given in step 5.",
         "R1 redirects to the consent page named in the requirement it received. The redirect is transparent; the person may not realise there is a chain.",
         "The code is single-use: once the person arrives with a valid code, it is consumed."
       ],
       "is_response": false
     },
     {
-      "step": 6,
+      "step": 7,
       "from": "user",
       "to": "as2",
       "label": "User approves at AS2 consent page",
@@ -452,17 +538,17 @@
       "response_headers": {
         "Content-Type": "text/html"
       },
-      "response_body": "<div class=\"consent-page\"><h1>Approve Access</h1><p><strong>Resource 1</strong> (aauth:local@api.example) is requesting access to <strong>Resource 2</strong> on behalf of agent <strong>aauth:local@agent.example</strong>.</p><p>Scope: <strong>read</strong></p><div class=\"actions\"><button class=\"approve\">Approve</button><button class=\"deny\">Deny</button></div></div>",
+      "response_body": "<div class=\"consent-page\"><h1>Approve Access</h1><p><strong>aauth:local@api.example</strong> (Resource 1, acting as an agent) is requesting access to <strong>Resource 2</strong>.</p><p>Scope: <strong>read</strong></p><div class=\"actions\"><button class=\"approve\">Approve</button><button class=\"deny\">Deny</button></div></div>",
       "tokens": [],
       "signature": null,
       "annotations": [
         "The person approves at AS2's consent page.",
-        "AS2 shows what it can: the resource, the scope, and whatever the PS provided. It does not show an agent identifier, because no token it holds carries one."
+        "AS2 shows what it can: the resource, the scope, and the agent that will hold the token — R1, whose agent token the PS passed it as agent_token. It cannot name the original agent: nothing it receives carries that identifier."
       ],
       "is_response": false
     },
     {
-      "step": 7,
+      "step": 8,
       "from": "r1",
       "to": "ps",
       "label": "R1 → PS: poll pending URL → 200 + downstream auth token",
@@ -487,7 +573,7 @@
         {
           "name": "Auth Token (R1→R2)",
           "typ": "aa-auth+jwt",
-          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMyLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzMi5leGFtcGxlIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL3Jlc291cmNlMi5leGFtcGxlIiwianRpIjoiNjBjMjFlMWEtNjhjZi00YmIxLTg1MjctMWEyYzcyMjMwMGFiIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJjNGNhNDIzOGEwYjkyMzgyMGRjYzUwOWE2Zjc1ODQ5YiIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJ5V0tHdm1UUWxfRGsxeWQxcHNhUkwyMmQwRGZhcWR2dngxTGtnTjR0MHhNIiwia2lkIjoicjEta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJzY29wZSI6InJlYWQiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.GsS687HyWYqizRUMt69weYHmwGhPrbP9gjlqu26-aoK96By1imM-PLMt30S8Aasovij0OK8SrlD6QuU6n4cdBg",
+          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMyLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzMi5leGFtcGxlIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL3Jlc291cmNlMi5leGFtcGxlIiwianRpIjoiNjBjMjFlMWEtNjhjZi00YmIxLTg1MjctMWEyYzcyMjMwMGFiIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJjNGNhNDIzOGEwYjkyMzgyMGRjYzUwOWE2Zjc1ODQ5YiIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUY1BVaUlBcUJXN21DeVViNmJ4VFJ6b0tQdFJZR0dQMnhGNHlCUjVzejIwIiwia2lkIjoicjEta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJzY29wZSI6InJlYWQiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.32sxz0INZWSlABo8FpAy84WFCxY0vpM87rrzGSIzLv9N4D-IpKh4RI5_aVkJlFVP3j72rBxGAAp38JswgNueCQ",
           "header": {
             "alg": "Ed25519",
             "kid": "as2-key-1",
@@ -504,7 +590,7 @@
               "jwk": {
                 "kty": "OKP",
                 "crv": "Ed25519",
-                "x": "yWKGvmTQl_Dk1yd1psaRL22d0Dfaqdvvx1LkgN4t0xM",
+                "x": "TcPUiIAqBW7mCyUb6bxTRzoKPtRYGGP2xF4yBR5sz20",
                 "kid": "r1-key-1",
                 "alg": "Ed25519"
               }
@@ -513,7 +599,7 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "z3W50MLc-WzSDtPyRXZIgYgdFgt_q3MIATrX2JxxP2fiGpLNA_00cyF8n2nggqgxwOb-BhbD2BkLtCEfsVSeBQ"
+          "signature_b64": "32sxz0INZWSlABo8FpAy84WFCxY0vpM87rrzGSIzLv9N4D-IpKh4RI5_aVkJlFVP3j72rBxGAAp38JswgNueCQ"
         }
       ],
       "signature": {
@@ -531,12 +617,73 @@
       "annotations": [
         "The person approved — R1's poll of the PS returns the downstream auth token.",
         "aud=R2, cnf=R1's key, sub=R2's directed identifier for the person. No act, no chain, no agent identifier.",
-        "R1 now calls R2 with it, combines the two results, and resolves the original agent's pending request."
+        "R1 now calls R2 with it (step 9)."
       ],
       "is_response": false
     },
     {
-      "step": 8,
+      "step": 9,
+      "from": "r1",
+      "to": "r2",
+      "label": "R1 → R2: present the downstream auth token → 200",
+      "method": "GET",
+      "url": "https://resource2.example/data",
+      "request_headers": {
+        "Host": "resource2.example",
+        "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMyLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzMi5leGFtcGxlIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL3Jlc291cmNlMi5leGFtcGxlIiwianRpIjoiNjBjMjFlMWEtNjhjZi00YmIxLTg1MjctMWEyYzcyMjMwMGFiIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJjNGNhNDIzOGEwYjkyMzgyMGRjYzUwOWE2Zjc1ODQ5YiIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUY1BVaUlBcUJXN21DeVViNmJ4VFJ6b0tQdFJZR0dQMnhGNHlCUjVzejIwIiwia2lkIjoicjEta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJzY29wZSI6InJlYWQiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.32sxz0INZWSlABo8FpAy84WFCxY0vpM87rrzGSIzLv9N4D-IpKh4RI5_aVkJlFVP3j72rBxGAAp38JswgNueCQ\"",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000120",
+        "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:"
+      },
+      "request_body": null,
+      "response_status": 200,
+      "response_headers": {
+        "Content-Type": "application/json"
+      },
+      "response_body": {
+        "data": "R2 data",
+        "person": "c4ca4238a0b923820dcc509a6f75849b"
+      },
+      "tokens": [
+        {
+          "name": "Auth Token (R1→R2)",
+          "typ": "aa-auth+jwt",
+          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMyLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzMi5leGFtcGxlIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL3Jlc291cmNlMi5leGFtcGxlIiwianRpIjoiNjBjMjFlMWEtNjhjZi00YmIxLTg1MjctMWEyYzcyMjMwMGFiIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJjNGNhNDIzOGEwYjkyMzgyMGRjYzUwOWE2Zjc1ODQ5YiIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUY1BVaUlBcUJXN21DeVViNmJ4VFJ6b0tQdFJZR0dQMnhGNHlCUjVzejIwIiwia2lkIjoicjEta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJzY29wZSI6InJlYWQiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.32sxz0INZWSlABo8FpAy84WFCxY0vpM87rrzGSIzLv9N4D-IpKh4RI5_aVkJlFVP3j72rBxGAAp38JswgNueCQ",
+          "header": {
+            "alg": "Ed25519",
+            "kid": "as2-key-1",
+            "typ": "aa-auth+jwt"
+          },
+          "payload": {
+            "iss": "https://as2.example",
+            "dwk": "aauth-access.json",
+            "aud": "https://resource2.example",
+            "jti": "60c21e1a-68cf-4bb1-8527-1a2c722300ab",
+            "ps": "https://ps.example",
+            "sub": "c4ca4238a0b923820dcc509a6f75849b",
+            "cnf": {
+              "jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "TcPUiIAqBW7mCyUb6bxTRzoKPtRYGGP2xF4yBR5sz20",
+                "kid": "r1-key-1",
+                "alg": "Ed25519"
+              }
+            },
+            "scope": "read",
+            "iat": 1776222894,
+            "exp": 1776226494
+          },
+          "signature_b64": "32sxz0INZWSlABo8FpAy84WFCxY0vpM87rrzGSIzLv9N4D-IpKh4RI5_aVkJlFVP3j72rBxGAAp38JswgNueCQ"
+        }
+      ],
+      "annotations": [
+        "R1 presents the downstream auth token via sig=jwt, signing with its own key.",
+        "R2 verifies the token against AS2's JWKS, aud, cnf.jwk against R1's signing key, and (ps, sub). It does not learn who the original agent was."
+      ],
+      "is_response": false
+    },
+    {
+      "step": 10,
       "from": "agent",
       "to": "r1",
       "label": "Agent polls R1 → 200 combined result",
@@ -553,14 +700,13 @@
         "Content-Type": "application/json"
       },
       "response_body": {
-        "result": "Combined data from R1 + R2",
-        "chain_complete": true
+        "result": "Combined data from R1 + R2"
       },
       "tokens": [],
       "signature": null,
       "annotations": [
-        "Agent polls R1’s pending URL (from step 1’s 202 response).",
-        "R1 has completed the R2 call using the chained auth token — returns the combined result."
+        "The agent polls R1's pending URL (from step 5).",
+        "R1 has completed the R2 call and the original request, and returns the result at its pending URL."
       ],
       "is_response": false
     }

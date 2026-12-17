@@ -40,7 +40,7 @@
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000200",
         "Signature": "sig=:UjNBdXRoVG9rZW5QcmVzZW50ZWRWaWFTaWduYXR1cmVLZXlFeGFtcGxlQnl0ZXM:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMta2V5LTEiLCJ0eXAiOiJhYS1hdXRoK2p3dCJ9…\"",
-        "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:"
+        "Content-Digest": "sha-256=:/G9aclQCuuCEw5hkXgAOmf/TdVQQf7mL1Loh/ibXptU=:"
       },
       "request_body": {
         "name": "create_calendar_event",
@@ -52,7 +52,8 @@
             "alice@example.com",
             "cfo@example.com",
             "ceo@example.com"
-          ]
+          ],
+          "agenda": "1. Q2 actuals vs plan\n2. Headcount for H2\n3. Vendor renewals"
         }
       },
       "response_status": 401,
@@ -64,7 +65,7 @@
         {
           "name": "Existing Auth Token (r3_per_call)",
           "typ": "aa-auth+jwt",
-          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwianRpIjoiYXQtNmIxYzNkIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJlNGRhM2I3ZmJiY2UyMzQ1ZDc3NzJiMDY3NGEzMThkNSIsInIzX3VyaSI6Imh0dHBzOi8vY2FsZW5kYXIuZXhhbXBsZS5jb20vcjMvaG9yc3Axa2g0dWduenB2ZSIsInIzX3MyNTYiOiJob1JTcDFLaDRVR256cHZFNWd4amMtMkpQWDRXUmVidV8yLWFwVGMzbFBJIiwicjNfZ3JhbnRlZCI6eyJ2b2NhYnVsYXJ5IjoidXJuOm9wZW5pZDphYXV0aDp2b2NhYnVsYXJ5Om1jcCIsIm9wZXJhdGlvbnMiOlt7InRvb2wiOiJsaXN0X2NhbGVuZGFyX2V2ZW50cyJ9XX0sInIzX3Blcl9jYWxsIjp7InZvY2FidWxhcnkiOiJ1cm46b3BlbmlkOmFhdXRoOnZvY2FidWxhcnk6bWNwIiwib3BlcmF0aW9ucyI6W3sidG9vbCI6ImNyZWF0ZV9jYWxlbmRhcl9ldmVudCJ9XX0sImlhdCI6MTc0MTgyNDAwMCwiZXhwIjoxNzQxODI0OTAwfQ.WFQSroFGaQR7dLfBYm73zhqCJrytQlNpdLU0mnxIao8Iy5p0bjMbMZ1OToEEvcEteABpdsxb2kqD-cB-kiXmFw",
+          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwianRpIjoiYXQtNmIxYzNkIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJlNGRhM2I3ZmJiY2UyMzQ1ZDc3NzJiMDY3NGEzMThkNSIsInIzX3VyaSI6Imh0dHBzOi8vY2FsZW5kYXIuZXhhbXBsZS5jb20vcjMvaG9yc3Axa2g0dWduenB2ZSIsInIzX3MyNTYiOiJob1JTcDFLaDRVR256cHZFNWd4amMtMkpQWDRXUmVidV8yLWFwVGMzbFBJIiwicjNfZ3JhbnRlZCI6eyJ2b2NhYnVsYXJ5IjoidXJuOm9wZW5pZDphYXV0aDp2b2NhYnVsYXJ5Om1jcCIsIm9wZXJhdGlvbnMiOlt7InRvb2wiOiJsaXN0X2NhbGVuZGFyX2V2ZW50cyJ9XX0sInIzX3Blcl9jYWxsIjp7InZvY2FidWxhcnkiOiJ1cm46b3BlbmlkOmFhdXRoOnZvY2FidWxhcnk6bWNwIiwib3BlcmF0aW9ucyI6W3sidG9vbCI6ImNyZWF0ZV9jYWxlbmRhcl9ldmVudCJ9XX0sImlhdCI6MTc3NjIyMjk1NCwiZXhwIjoxNzc2MjIzODU0LCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiVF8xLURYTkl4SXYwdEZFcXJEOXE0TEh1NFZjSEpnc2lEUE5fX1IxX1kyVSIsImtpZCI6ImFnZW50LWtleS0xIiwiYWxnIjoiRWQyNTUxOSJ9fX0.SgKziGxx0ReZmzKu70GNvhJh3Ocq7WorVoqSKvGiCQ_RZUQMM4gdgHig8NhgxnhTclVRfucU_3EhAjTen4Kmyg",
           "header": {
             "alg": "ES256",
             "kid": "as-key-1",
@@ -95,15 +96,24 @@
                 }
               ]
             },
-            "iat": 1741824000,
-            "exp": 1741824900
+            "iat": 1776222954,
+            "exp": 1776223854,
+            "cnf": {
+              "jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U",
+                "kid": "agent-key-1",
+                "alg": "Ed25519"
+              }
+            }
           },
-          "signature_b64": "MEYCIQDexisting_auth_token_with_per-call_grant_display_only"
+          "signature_b64": "SgKziGxx0ReZmzKu70GNvhJh3Ocq7WorVoqSKvGiCQ_RZUQMM4gdgHig8NhgxnhTclVRfucU_3EhAjTen4Kmyg"
         },
         {
           "name": "Per-Call Resource Token",
           "typ": "aa-resource+jwt",
-          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InJlc291cmNlLWtleS0yIiwidHlwIjoiYWEtcmVzb3VyY2Urand0In0.eyJpc3MiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtcmVzb3VyY2UuanNvbiIsImF1ZCI6Imh0dHBzOi8vYXMuZXhhbXBsZS5jb20iLCJqdGkiOiJydC1jb25kLTlhM2IiLCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsInN1YiI6ImU0ZGEzYjdmYmJjZTIzNDVkNzc3MmIwNjc0YTMxOGQ1IiwicHJlc2VudGVkX2p0aSI6InB0LThiNDFmZCIsImFnZW50X2prdCI6Ik56YkxzWGg4dURDY2QtNk1Od1hGNFdfN25vV1hGWkFmSGt4WnNSR0M5WHMiLCJyM191cmkiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tL3IzL2NhbGwvMnVicjBmNjN4ZGthdTctbSIsInIzX3MyNTYiOiJsbmtmRDNGQ19RaVlXazlYMHhDelRwWXRzbTF6M3pjd2hkY3QyYVNVNktFIiwiaWF0IjoxNzQxODI0MTAwLCJleHAiOjE3NDE4MjQyMDB9.PbvMx87CVUsSjAaXl6l4B5eDCjZd38bVYfSc7CyJOpgcd0tvd12d-j3LMRrKP5geLjseYstt_Q94Zlm1RF5hig",
+          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InJlc291cmNlLWtleS0yIiwidHlwIjoiYWEtcmVzb3VyY2Urand0In0.eyJpc3MiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtcmVzb3VyY2UuanNvbiIsImF1ZCI6Imh0dHBzOi8vYXMuZXhhbXBsZS5jb20iLCJqdGkiOiJydC1jb25kLTlhM2IiLCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsInN1YiI6ImU0ZGEzYjdmYmJjZTIzNDVkNzc3MmIwNjc0YTMxOGQ1IiwicHJlc2VudGVkX2p0aSI6ImF0LTZiMWMzZCIsImFnZW50X2prdCI6InRjUDc1YUlicHZWbXpaMFAtTElaZW9MdWE4U3VFOFJHTTR0T18yT2tScGciLCJyM191cmkiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tL3IzL2NhbGwvMnVicjBmNjN4ZGthdTctbSIsInIzX3MyNTYiOiJJRlFBcUlCTkdIYjI0OTdQOWxxQWI2WUhUaUtpdDJBUG1uRzFYVzdxTTE0IiwiaWF0IjoxNzc2MjIzMjAwLCJleHAiOjE3NzYyMjM1MDB9.SyVHwCcy6Q48a2_OxYvVlRnmZT9AycW1TCfqWzuxz3Kqc4Qfp2Obv4oHOfFCu7dBcNYG6yknDz45TS-92MXElg",
           "header": {
             "alg": "ES256",
             "kid": "resource-key-2",
@@ -116,22 +126,23 @@
             "jti": "rt-cond-9a3b",
             "ps": "https://ps.example",
             "sub": "e4da3b7fbbce2345d7772b0674a318d5",
-            "presented_jti": "pt-8b41fd",
-            "agent_jkt": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs",
+            "presented_jti": "at-6b1c3d",
+            "agent_jkt": "tcP75aIbpvVmzZ0P-LIZeoLua8SuE8RGM4tO_2OkRpg",
             "r3_uri": "https://calendar.example.com/r3/call/2ubr0f63xdkau7-m",
-            "r3_s256": "lnkfD3FC_QiYWk9X0xCzTpYtsm1z3zcwhdct2aSU6KE",
-            "iat": 1741824100,
-            "exp": 1741824200
+            "r3_s256": "IFQAqIBNGHb2497P9lqAb6YHTiKit2APmnG1XW7qM14",
+            "iat": 1776223200,
+            "exp": 1776223500
           },
-          "signature_b64": "cGVyQ2FsbFByb3Bvc2FsUmVzb3VyY2VUb2tlblNpZ25hdHVyZUV4YW1wbGU"
+          "signature_b64": "SyVHwCcy6Q48a2_OxYvVlRnmZT9AycW1TCfqWzuxz3Kqc4Qfp2Obv4oHOfFCu7dBcNYG6yknDz45TS-92MXElg"
         }
       ],
       "annotations": [
         "The agent presents its auth token and invokes create_calendar_event. The resource matches it in r3_per_call, not r3_granted.",
         "An r3_per_call operation is authorized in principle but not for any specific call: the consequences depend on the concrete parameters — who is invited, how large the payment is, which record is deleted.",
-        "The resource builds a per-call proposal — a full R3 document scoped to this one invocation, with the same structure, the same content-addressing and the same AS/PS-only fetch restriction as a class document.",
+        "The resource builds a per-call proposal — a full R3 document scoped to this one invocation, with the same structure, the same content-addressing and the same AS/PS-only fetch restriction as a class document. On this per-call challenge, presented_jti names the auth token the call carried, not a person token.",
         "It persists the proposal keyed by its r3_s256 and returns a resource token whose r3_uri and r3_s256 reference it. The token carries only the reference — never the parameters. That keeps tokens small and binds the eventual approval to the exact call proposed.",
-        "The agenda parameter is represented as a digest with a short excerpt: large or sensitive values stay out of every token and away from the PS. The full bytes travel from the agent to the resource at call time."
+        "The agenda parameter is represented as a digest with a short excerpt: large or sensitive values stay out of every token and away from the PS. The full bytes travel from the agent to the resource at call time.",
+        "This resource answers 401 and the agent retries the call. A resource that can hold the invocation SHOULD answer 202 instead (deferred delivery): the parameters never leave its hands, and it executes the held call when the per-call auth token arrives at the pending URL."
       ],
       "r3_document": {
         "vocabulary": "urn:openid:aauth:vocabulary:mcp",
@@ -150,20 +161,20 @@
             "ceo@example.com"
           ],
           "agenda": {
-            "s256": "3RkQ2mVvHhcXm4tX8s0nJ0hVQGmXaLZ5F1sZ3B7yqAo",
-            "excerpt": "1. Q2 actuals vs plan  2. Headcount …",
+            "s256": "5-2SAUMW_X_IGRLnLkhCVsJ6K9WxnEb6W3fZn0UoTEw",
+            "excerpt": "1. Q2 actuals vs plan 2. Headcount for H2 …",
             "media_type": "text/plain"
           }
         },
         "display": {
           "summary": "Create one calendar event and invite three people",
           "irreversible": "Invitations are sent immediately and cannot be unsent",
-          "detail": "## Action\nCreate a calendar event\n\n## To\nalice@example.com, cfo@example.com, ceo@example.com\n\n## Details\nBudget Review, 2026-05-15 09:00–10:00 UTC\n\n## Content\n1. Q2 actuals vs plan  2. Headcount …\n\n## Irreversible\nInvitations are sent immediately and cannot be unsent"
+          "detail": "## Action\nCreate a calendar event\n\n## To\nalice@example.com, cfo@example.com, ceo@example.com\n\n## Details\nBudget Review, 2026-05-15 09:00–10:00 UTC\n\n## Content\n1. Q2 actuals vs plan 2. Headcount for H2 …\n\n## Irreversible\nInvitations are sent immediately and cannot be unsent"
         }
       },
       "signature": {
         "scheme": "jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": calendar.example.com\n\"@path\": /mcp/tools/call\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMta2V5LTEiLCJ0eXAiOiJhYS1hdXRoK2p3dCJ9…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000200",
+        "signature_base": "\"@method\": POST\n\"@authority\": calendar.example.com\n\"@path\": /mcp/tools/call\n\"content-type\": application/json\n\"content-digest\": sha-256=:/G9aclQCuuCEw5hkXgAOmf/TdVQQf7mL1Loh/ibXptU=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMta2V5LTEiLCJ0eXAiOiJhYS1hdXRoK2p3dCJ9…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000200",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000200",
         "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMta2V5LTEiLCJ0eXAiOiJhYS1hdXRoK2p3dCJ9…\"",
         "covered_components": [
@@ -186,13 +197,14 @@
       "request_headers": {
         "Host": "ps.example",
         "Content-Type": "application/json",
-        "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+        "Content-Digest": "sha-256=:+w8Z+GE+5mJP8QSNBJu6LGD6uoW43NyILySFTjk4938=:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
         "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:"
       },
       "request_body": {
-        "resource_token": "eyJhbGciOiJFUzI1NiIsImtpZCI6InJlc291cmNlLWtleS0yIiwidHlwIjoicmVzb3VyY2Urand0In0…"
+        "resource_token": "eyJhbGciOiJFUzI1NiIsImtpZCI6InJlc291cmNlLWtleS0yIiwidHlwIjoiYWEtcmVzb3VyY2Urand0In0.eyJpc3MiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtcmVzb3VyY2UuanNvbiIsImF1ZCI6Imh0dHBzOi8vYXMuZXhhbXBsZS5jb20iLCJqdGkiOiJydC1jb25kLTlhM2IiLCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsInN1YiI6ImU0ZGEzYjdmYmJjZTIzNDVkNzc3MmIwNjc0YTMxOGQ1IiwicHJlc2VudGVkX2p0aSI6ImF0LTZiMWMzZCIsImFnZW50X2prdCI6InRjUDc1YUlicHZWbXpaMFAtTElaZW9MdWE4U3VFOFJHTTR0T18yT2tScGciLCJyM191cmkiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tL3IzL2NhbGwvMnVicjBmNjN4ZGthdTctbSIsInIzX3MyNTYiOiJJRlFBcUlCTkdIYjI0OTdQOWxxQWI2WUhUaUtpdDJBUG1uRzFYVzdxTTE0IiwiaWF0IjoxNzc2MjIzMjAwLCJleHAiOjE3NzYyMjM1MDB9.SyVHwCcy6Q48a2_OxYvVlRnmZT9AycW1TCfqWzuxz3Kqc4Qfp2Obv4oHOfFCu7dBcNYG6yknDz45TS-92MXElg",
+        "presented_token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwianRpIjoiYXQtNmIxYzNkIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJlNGRhM2I3ZmJiY2UyMzQ1ZDc3NzJiMDY3NGEzMThkNSIsInIzX3VyaSI6Imh0dHBzOi8vY2FsZW5kYXIuZXhhbXBsZS5jb20vcjMvaG9yc3Axa2g0dWduenB2ZSIsInIzX3MyNTYiOiJob1JTcDFLaDRVR256cHZFNWd4amMtMkpQWDRXUmVidV8yLWFwVGMzbFBJIiwicjNfZ3JhbnRlZCI6eyJ2b2NhYnVsYXJ5IjoidXJuOm9wZW5pZDphYXV0aDp2b2NhYnVsYXJ5Om1jcCIsIm9wZXJhdGlvbnMiOlt7InRvb2wiOiJsaXN0X2NhbGVuZGFyX2V2ZW50cyJ9XX0sInIzX3Blcl9jYWxsIjp7InZvY2FidWxhcnkiOiJ1cm46b3BlbmlkOmFhdXRoOnZvY2FidWxhcnk6bWNwIiwib3BlcmF0aW9ucyI6W3sidG9vbCI6ImNyZWF0ZV9jYWxlbmRhcl9ldmVudCJ9XX0sImlhdCI6MTc3NjIyMjk1NCwiZXhwIjoxNzc2MjIzODU0LCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiVF8xLURYTkl4SXYwdEZFcXJEOXE0TEh1NFZjSEpnc2lEUE5fX1IxX1kyVSIsImtpZCI6ImFnZW50LWtleS0xIiwiYWxnIjoiRWQyNTUxOSJ9fX0.SgKziGxx0ReZmzKu70GNvhJh3Ocq7WorVoqSKvGiCQ_RZUQMM4gdgHig8NhgxnhTclVRfucU_3EhAjTen4Kmyg"
       },
       "response_status": 200,
       "response_headers": {
@@ -206,7 +218,7 @@
         {
           "name": "Per-Call Resource Token",
           "typ": "aa-resource+jwt",
-          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InJlc291cmNlLWtleS0yIiwidHlwIjoiYWEtcmVzb3VyY2Urand0In0.eyJpc3MiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtcmVzb3VyY2UuanNvbiIsImF1ZCI6Imh0dHBzOi8vYXMuZXhhbXBsZS5jb20iLCJqdGkiOiJydC1jb25kLTlhM2IiLCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsInN1YiI6ImU0ZGEzYjdmYmJjZTIzNDVkNzc3MmIwNjc0YTMxOGQ1IiwicHJlc2VudGVkX2p0aSI6InB0LThiNDFmZCIsImFnZW50X2prdCI6Ik56YkxzWGg4dURDY2QtNk1Od1hGNFdfN25vV1hGWkFmSGt4WnNSR0M5WHMiLCJyM191cmkiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tL3IzL2NhbGwvMnVicjBmNjN4ZGthdTctbSIsInIzX3MyNTYiOiJsbmtmRDNGQ19RaVlXazlYMHhDelRwWXRzbTF6M3pjd2hkY3QyYVNVNktFIiwiaWF0IjoxNzQxODI0MTAwLCJleHAiOjE3NDE4MjQyMDB9.jKjHGs2BA9v6rs0ujYDwvQ37nPRx6ESNg_6rpnHvW0vqdlpJZtO4ONH-FBdIHunYlJ_XMZaNXA5iDxTs8_XPLA",
+          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InJlc291cmNlLWtleS0yIiwidHlwIjoiYWEtcmVzb3VyY2Urand0In0.eyJpc3MiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtcmVzb3VyY2UuanNvbiIsImF1ZCI6Imh0dHBzOi8vYXMuZXhhbXBsZS5jb20iLCJqdGkiOiJydC1jb25kLTlhM2IiLCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsInN1YiI6ImU0ZGEzYjdmYmJjZTIzNDVkNzc3MmIwNjc0YTMxOGQ1IiwicHJlc2VudGVkX2p0aSI6ImF0LTZiMWMzZCIsImFnZW50X2prdCI6InRjUDc1YUlicHZWbXpaMFAtTElaZW9MdWE4U3VFOFJHTTR0T18yT2tScGciLCJyM191cmkiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tL3IzL2NhbGwvMnVicjBmNjN4ZGthdTctbSIsInIzX3MyNTYiOiJJRlFBcUlCTkdIYjI0OTdQOWxxQWI2WUhUaUtpdDJBUG1uRzFYVzdxTTE0IiwiaWF0IjoxNzc2MjIzMjAwLCJleHAiOjE3NzYyMjM1MDB9.BNu8CD6EiVlBwMpwAAHVHR5tKfu4jjh6dW5QSw13Q2bKIVCKCdY2jmhPtGkDGH4XJkwh-V97bRLFoHTht8wgGA",
           "header": {
             "alg": "ES256",
             "kid": "resource-key-2",
@@ -219,24 +231,72 @@
             "jti": "rt-cond-9a3b",
             "ps": "https://ps.example",
             "sub": "e4da3b7fbbce2345d7772b0674a318d5",
-            "presented_jti": "pt-8b41fd",
-            "agent_jkt": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs",
+            "presented_jti": "at-6b1c3d",
+            "agent_jkt": "tcP75aIbpvVmzZ0P-LIZeoLua8SuE8RGM4tO_2OkRpg",
             "r3_uri": "https://calendar.example.com/r3/call/2ubr0f63xdkau7-m",
-            "r3_s256": "lnkfD3FC_QiYWk9X0xCzTpYtsm1z3zcwhdct2aSU6KE",
-            "iat": 1741824100,
-            "exp": 1741824200
+            "r3_s256": "IFQAqIBNGHb2497P9lqAb6YHTiKit2APmnG1XW7qM14",
+            "iat": 1776223200,
+            "exp": 1776223500
           },
-          "signature_b64": "cGVyQ2FsbFByb3Bvc2FsUmVzb3VyY2VUb2tlblNpZ25hdHVyZUV4YW1wbGU"
+          "signature_b64": "BNu8CD6EiVlBwMpwAAHVHR5tKfu4jjh6dW5QSw13Q2bKIVCKCdY2jmhPtGkDGH4XJkwh-V97bRLFoHTht8wgGA"
+        },
+        {
+          "name": "Existing Auth Token (r3_per_call)",
+          "typ": "aa-auth+jwt",
+          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwianRpIjoiYXQtNmIxYzNkIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJlNGRhM2I3ZmJiY2UyMzQ1ZDc3NzJiMDY3NGEzMThkNSIsInIzX3VyaSI6Imh0dHBzOi8vY2FsZW5kYXIuZXhhbXBsZS5jb20vcjMvaG9yc3Axa2g0dWduenB2ZSIsInIzX3MyNTYiOiJob1JTcDFLaDRVR256cHZFNWd4amMtMkpQWDRXUmVidV8yLWFwVGMzbFBJIiwicjNfZ3JhbnRlZCI6eyJ2b2NhYnVsYXJ5IjoidXJuOm9wZW5pZDphYXV0aDp2b2NhYnVsYXJ5Om1jcCIsIm9wZXJhdGlvbnMiOlt7InRvb2wiOiJsaXN0X2NhbGVuZGFyX2V2ZW50cyJ9XX0sInIzX3Blcl9jYWxsIjp7InZvY2FidWxhcnkiOiJ1cm46b3BlbmlkOmFhdXRoOnZvY2FidWxhcnk6bWNwIiwib3BlcmF0aW9ucyI6W3sidG9vbCI6ImNyZWF0ZV9jYWxlbmRhcl9ldmVudCJ9XX0sImlhdCI6MTc3NjIyMjk1NCwiZXhwIjoxNzc2MjIzODU0LCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiVF8xLURYTkl4SXYwdEZFcXJEOXE0TEh1NFZjSEpnc2lEUE5fX1IxX1kyVSIsImtpZCI6ImFnZW50LWtleS0xIiwiYWxnIjoiRWQyNTUxOSJ9fX0.SgKziGxx0ReZmzKu70GNvhJh3Ocq7WorVoqSKvGiCQ_RZUQMM4gdgHig8NhgxnhTclVRfucU_3EhAjTen4Kmyg",
+          "header": {
+            "alg": "ES256",
+            "kid": "as-key-1",
+            "typ": "aa-auth+jwt"
+          },
+          "payload": {
+            "iss": "https://as.example.com",
+            "dwk": "aauth-access.json",
+            "aud": "https://calendar.example.com",
+            "jti": "at-6b1c3d",
+            "ps": "https://ps.example",
+            "sub": "e4da3b7fbbce2345d7772b0674a318d5",
+            "r3_uri": "https://calendar.example.com/r3/horsp1kh4ugnzpve",
+            "r3_s256": "hoRSp1Kh4UGnzpvE5gxjc-2JPX4WRebu_2-apTc3lPI",
+            "r3_granted": {
+              "vocabulary": "urn:openid:aauth:vocabulary:mcp",
+              "operations": [
+                {
+                  "tool": "list_calendar_events"
+                }
+              ]
+            },
+            "r3_per_call": {
+              "vocabulary": "urn:openid:aauth:vocabulary:mcp",
+              "operations": [
+                {
+                  "tool": "create_calendar_event"
+                }
+              ]
+            },
+            "iat": 1776222954,
+            "exp": 1776223854,
+            "cnf": {
+              "jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U",
+                "kid": "agent-key-1",
+                "alg": "Ed25519"
+              }
+            }
+          },
+          "signature_b64": "SgKziGxx0ReZmzKu70GNvhJh3Ocq7WorVoqSKvGiCQ_RZUQMM4gdgHig8NhgxnhTclVRfucU_3EhAjTen4Kmyg"
         }
       ],
       "annotations": [
-        "The agent sends the proposal-backed resource token to its PS's auth_token_endpoint.",
+        "The agent sends the proposal-backed resource token to its PS, with the auth token it presented on the call as presented_token. That auth token's exp bounds the per-call auth token.",
         "The agent still cannot read the proposal. It is carrying a reference to a document describing its own pending call, and cannot see what the resource said that call will do.",
         "aud is the AS, so the PS federates. The agent never contacts the AS directly."
       ],
       "signature": {
         "scheme": "jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /auth-token\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
+        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /auth-token\n\"content-type\": application/json\n\"content-digest\": sha-256=:+w8Z+GE+5mJP8QSNBJu6LGD6uoW43NyILySFTjk4938=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
         "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "covered_components": [
@@ -259,12 +319,15 @@
       "request_headers": {
         "Host": "as.example.com",
         "Content-Type": "application/json",
-        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1741824102",
-        "Signature-Key": "sig=jwks_uri;jwks_uri=\"https://ps.example/.well-known/jwks.json\"",
+        "Content-Digest": "sha-256=:WbMLT4oaJxM/4KptBiu3cOVNeszZp6g8q7F/XII+eyQ=:",
+        "Signature-Key": "sig=jwks_uri;id=\"https://ps.example\";dwk=\"aauth-person.json\";kid=\"ps-key-1\"",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1741824102",
         "Signature": "sig=:UFNGZWRlcmF0ZXNDb25kaXRpb25hbFRva2VuVG9BU0Jhc2U2NA==:"
       },
       "request_body": {
-        "resource_token": "eyJhbGciOiJFUzI1NiIsImtpZCI6InJlc291cmNlLWtleS0yIiwidHlwIjoicmVzb3VyY2Urand0In0…"
+        "resource_token": "eyJhbGciOiJFUzI1NiIsImtpZCI6InJlc291cmNlLWtleS0yIiwidHlwIjoiYWEtcmVzb3VyY2Urand0In0.eyJpc3MiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtcmVzb3VyY2UuanNvbiIsImF1ZCI6Imh0dHBzOi8vYXMuZXhhbXBsZS5jb20iLCJqdGkiOiJydC1jb25kLTlhM2IiLCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsInN1YiI6ImU0ZGEzYjdmYmJjZTIzNDVkNzc3MmIwNjc0YTMxOGQ1IiwicHJlc2VudGVkX2p0aSI6ImF0LTZiMWMzZCIsImFnZW50X2prdCI6InRjUDc1YUlicHZWbXpaMFAtTElaZW9MdWE4U3VFOFJHTTR0T18yT2tScGciLCJyM191cmkiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tL3IzL2NhbGwvMnVicjBmNjN4ZGthdTctbSIsInIzX3MyNTYiOiJJRlFBcUlCTkdIYjI0OTdQOWxxQWI2WUhUaUtpdDJBUG1uRzFYVzdxTTE0IiwiaWF0IjoxNzc2MjIzMjAwLCJleHAiOjE3NzYyMjM1MDB9.SyVHwCcy6Q48a2_OxYvVlRnmZT9AycW1TCfqWzuxz3Kqc4Qfp2Obv4oHOfFCu7dBcNYG6yknDz45TS-92MXElg",
+        "agent_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6ImE2YWUzMDFkLTFkYzctNGI3NS04ZjhiLTU2MTIxOTc2NjRhNyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsImlhdCI6MTc3NjIyMjg5NCwiZXhwIjoxNzc2MjI2NDk0fQ.6u9qNliXa2__oBm-QWq_yputB1conyH_lYIN5GgBxkc-h9kGq-X0627kb0u0nhrJLSwDKzufdUtNFQ339MjTCA",
+        "presented_token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwianRpIjoiYXQtNmIxYzNkIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJlNGRhM2I3ZmJiY2UyMzQ1ZDc3NzJiMDY3NGEzMThkNSIsInIzX3VyaSI6Imh0dHBzOi8vY2FsZW5kYXIuZXhhbXBsZS5jb20vcjMvaG9yc3Axa2g0dWduenB2ZSIsInIzX3MyNTYiOiJob1JTcDFLaDRVR256cHZFNWd4amMtMkpQWDRXUmVidV8yLWFwVGMzbFBJIiwicjNfZ3JhbnRlZCI6eyJ2b2NhYnVsYXJ5IjoidXJuOm9wZW5pZDphYXV0aDp2b2NhYnVsYXJ5Om1jcCIsIm9wZXJhdGlvbnMiOlt7InRvb2wiOiJsaXN0X2NhbGVuZGFyX2V2ZW50cyJ9XX0sInIzX3Blcl9jYWxsIjp7InZvY2FidWxhcnkiOiJ1cm46b3BlbmlkOmFhdXRoOnZvY2FidWxhcnk6bWNwIiwib3BlcmF0aW9ucyI6W3sidG9vbCI6ImNyZWF0ZV9jYWxlbmRhcl9ldmVudCJ9XX0sImlhdCI6MTc3NjIyMjk1NCwiZXhwIjoxNzc2MjIzODU0LCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiVF8xLURYTkl4SXYwdEZFcXJEOXE0TEh1NFZjSEpnc2lEUE5fX1IxX1kyVSIsImtpZCI6ImFnZW50LWtleS0xIiwiYWxnIjoiRWQyNTUxOSJ9fX0.SgKziGxx0ReZmzKu70GNvhJh3Ocq7WorVoqSKvGiCQ_RZUQMM4gdgHig8NhgxnhTclVRfucU_3EhAjTen4Kmyg"
       },
       "response_status": 200,
       "response_headers": {
@@ -276,9 +339,111 @@
       },
       "tokens": [
         {
+          "name": "Per-Call Resource Token",
+          "typ": "aa-resource+jwt",
+          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InJlc291cmNlLWtleS0yIiwidHlwIjoiYWEtcmVzb3VyY2Urand0In0.eyJpc3MiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtcmVzb3VyY2UuanNvbiIsImF1ZCI6Imh0dHBzOi8vYXMuZXhhbXBsZS5jb20iLCJqdGkiOiJydC1jb25kLTlhM2IiLCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsInN1YiI6ImU0ZGEzYjdmYmJjZTIzNDVkNzc3MmIwNjc0YTMxOGQ1IiwicHJlc2VudGVkX2p0aSI6ImF0LTZiMWMzZCIsImFnZW50X2prdCI6InRjUDc1YUlicHZWbXpaMFAtTElaZW9MdWE4U3VFOFJHTTR0T18yT2tScGciLCJyM191cmkiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tL3IzL2NhbGwvMnVicjBmNjN4ZGthdTctbSIsInIzX3MyNTYiOiJJRlFBcUlCTkdIYjI0OTdQOWxxQWI2WUhUaUtpdDJBUG1uRzFYVzdxTTE0IiwiaWF0IjoxNzc2MjIzMjAwLCJleHAiOjE3NzYyMjM1MDB9.SyVHwCcy6Q48a2_OxYvVlRnmZT9AycW1TCfqWzuxz3Kqc4Qfp2Obv4oHOfFCu7dBcNYG6yknDz45TS-92MXElg",
+          "header": {
+            "alg": "ES256",
+            "kid": "resource-key-2",
+            "typ": "aa-resource+jwt"
+          },
+          "payload": {
+            "iss": "https://calendar.example.com",
+            "dwk": "aauth-resource.json",
+            "aud": "https://as.example.com",
+            "jti": "rt-cond-9a3b",
+            "ps": "https://ps.example",
+            "sub": "e4da3b7fbbce2345d7772b0674a318d5",
+            "presented_jti": "at-6b1c3d",
+            "agent_jkt": "tcP75aIbpvVmzZ0P-LIZeoLua8SuE8RGM4tO_2OkRpg",
+            "r3_uri": "https://calendar.example.com/r3/call/2ubr0f63xdkau7-m",
+            "r3_s256": "IFQAqIBNGHb2497P9lqAb6YHTiKit2APmnG1XW7qM14",
+            "iat": 1776223200,
+            "exp": 1776223500
+          },
+          "signature_b64": "SyVHwCcy6Q48a2_OxYvVlRnmZT9AycW1TCfqWzuxz3Kqc4Qfp2Obv4oHOfFCu7dBcNYG6yknDz45TS-92MXElg"
+        },
+        {
+          "name": "Agent Token",
+          "typ": "aa-agent+jwt",
+          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6ImE2YWUzMDFkLTFkYzctNGI3NS04ZjhiLTU2MTIxOTc2NjRhNyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsImlhdCI6MTc3NjIyMjg5NCwiZXhwIjoxNzc2MjI2NDk0fQ.6u9qNliXa2__oBm-QWq_yputB1conyH_lYIN5GgBxkc-h9kGq-X0627kb0u0nhrJLSwDKzufdUtNFQ339MjTCA",
+          "header": {
+            "alg": "Ed25519",
+            "kid": "agent-key-1",
+            "typ": "aa-agent+jwt"
+          },
+          "payload": {
+            "iss": "https://agent.example",
+            "dwk": "aauth-agent.json",
+            "sub": "aauth:local@agent.example",
+            "jti": "a6ae301d-1dc7-4b75-8f8b-5612197664a7",
+            "cnf": {
+              "jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U",
+                "kid": "agent-key-1",
+                "alg": "Ed25519"
+              }
+            },
+            "ps": "https://ps.example",
+            "iat": 1776222894,
+            "exp": 1776226494
+          },
+          "signature_b64": "6u9qNliXa2__oBm-QWq_yputB1conyH_lYIN5GgBxkc-h9kGq-X0627kb0u0nhrJLSwDKzufdUtNFQ339MjTCA"
+        },
+        {
+          "name": "Existing Auth Token (r3_per_call)",
+          "typ": "aa-auth+jwt",
+          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwianRpIjoiYXQtNmIxYzNkIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJlNGRhM2I3ZmJiY2UyMzQ1ZDc3NzJiMDY3NGEzMThkNSIsInIzX3VyaSI6Imh0dHBzOi8vY2FsZW5kYXIuZXhhbXBsZS5jb20vcjMvaG9yc3Axa2g0dWduenB2ZSIsInIzX3MyNTYiOiJob1JTcDFLaDRVR256cHZFNWd4amMtMkpQWDRXUmVidV8yLWFwVGMzbFBJIiwicjNfZ3JhbnRlZCI6eyJ2b2NhYnVsYXJ5IjoidXJuOm9wZW5pZDphYXV0aDp2b2NhYnVsYXJ5Om1jcCIsIm9wZXJhdGlvbnMiOlt7InRvb2wiOiJsaXN0X2NhbGVuZGFyX2V2ZW50cyJ9XX0sInIzX3Blcl9jYWxsIjp7InZvY2FidWxhcnkiOiJ1cm46b3BlbmlkOmFhdXRoOnZvY2FidWxhcnk6bWNwIiwib3BlcmF0aW9ucyI6W3sidG9vbCI6ImNyZWF0ZV9jYWxlbmRhcl9ldmVudCJ9XX0sImlhdCI6MTc3NjIyMjk1NCwiZXhwIjoxNzc2MjIzODU0LCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiVF8xLURYTkl4SXYwdEZFcXJEOXE0TEh1NFZjSEpnc2lEUE5fX1IxX1kyVSIsImtpZCI6ImFnZW50LWtleS0xIiwiYWxnIjoiRWQyNTUxOSJ9fX0.SgKziGxx0ReZmzKu70GNvhJh3Ocq7WorVoqSKvGiCQ_RZUQMM4gdgHig8NhgxnhTclVRfucU_3EhAjTen4Kmyg",
+          "header": {
+            "alg": "ES256",
+            "kid": "as-key-1",
+            "typ": "aa-auth+jwt"
+          },
+          "payload": {
+            "iss": "https://as.example.com",
+            "dwk": "aauth-access.json",
+            "aud": "https://calendar.example.com",
+            "jti": "at-6b1c3d",
+            "ps": "https://ps.example",
+            "sub": "e4da3b7fbbce2345d7772b0674a318d5",
+            "r3_uri": "https://calendar.example.com/r3/horsp1kh4ugnzpve",
+            "r3_s256": "hoRSp1Kh4UGnzpvE5gxjc-2JPX4WRebu_2-apTc3lPI",
+            "r3_granted": {
+              "vocabulary": "urn:openid:aauth:vocabulary:mcp",
+              "operations": [
+                {
+                  "tool": "list_calendar_events"
+                }
+              ]
+            },
+            "r3_per_call": {
+              "vocabulary": "urn:openid:aauth:vocabulary:mcp",
+              "operations": [
+                {
+                  "tool": "create_calendar_event"
+                }
+              ]
+            },
+            "iat": 1776222954,
+            "exp": 1776223854,
+            "cnf": {
+              "jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U",
+                "kid": "agent-key-1",
+                "alg": "Ed25519"
+              }
+            }
+          },
+          "signature_b64": "SgKziGxx0ReZmzKu70GNvhJh3Ocq7WorVoqSKvGiCQ_RZUQMM4gdgHig8NhgxnhTclVRfucU_3EhAjTen4Kmyg"
+        },
+        {
           "name": "Per-Call Auth Token",
           "typ": "aa-auth+jwt",
-          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwianRpIjoiYXQtcGVyY2FsbC1mNGMyIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJlNGRhM2I3ZmJiY2UyMzQ1ZDc3NzJiMDY3NGEzMThkNSIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJOemJMc1hoOHVEQ2NkLTZNTndYRjRXXzdub1dYRlpBZkhreFpzUkdDOVhzIiwiYWxnIjoiRWQyNTUxOSJ9fSwicjNfdXJpIjoiaHR0cHM6Ly9jYWxlbmRhci5leGFtcGxlLmNvbS9yMy9jYWxsLzJ1YnIwZjYzeGRrYXU3LW0iLCJyM19zMjU2IjoibG5rZkQzRkNfUWlZV2s5WDB4Q3pUcFl0c20xejN6Y3doZGN0MmFTVTZLRSIsInIzX2dyYW50ZWQiOnsidm9jYWJ1bGFyeSI6InVybjpvcGVuaWQ6YWF1dGg6dm9jYWJ1bGFyeTptY3AiLCJvcGVyYXRpb25zIjpbeyJ0b29sIjoiY3JlYXRlX2NhbGVuZGFyX2V2ZW50In1dfSwiaWF0IjoxNzQxODI0MTAyLCJleHAiOjE3NDE4MjQxMzJ9.LK6kVpcF058AyJfzQF5Xa_Lz8_2_3VW_T_ZRNB_mGFFbKacvpR9sMRM9ROV0Ggja1JcNLUYlPXxSxyb9ivx-Ww",
+          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwianRpIjoiYXQtcGVyY2FsbC1mNGMyIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJlNGRhM2I3ZmJiY2UyMzQ1ZDc3NzJiMDY3NGEzMThkNSIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJyM191cmkiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tL3IzL2NhbGwvMnVicjBmNjN4ZGthdTctbSIsInIzX3MyNTYiOiJJRlFBcUlCTkdIYjI0OTdQOWxxQWI2WUhUaUtpdDJBUG1uRzFYVzdxTTE0IiwicjNfZ3JhbnRlZCI6eyJ2b2NhYnVsYXJ5IjoidXJuOm9wZW5pZDphYXV0aDp2b2NhYnVsYXJ5Om1jcCIsIm9wZXJhdGlvbnMiOlt7InRvb2wiOiJjcmVhdGVfY2FsZW5kYXJfZXZlbnQifV19LCJpYXQiOjE3NzYyMjMyNjAsImV4cCI6MTc3NjIyMzI5MH0.A4g6Qf71Vl8VWBsubLonaxLm2x6oapHjK6qneLUchuaXfBjrWSOF6BBgUx5mQl0c-AjVpQciJdy78UeY_Wnz4Q",
           "header": {
             "alg": "ES256",
             "kid": "as-key-1",
@@ -295,12 +460,13 @@
               "jwk": {
                 "kty": "OKP",
                 "crv": "Ed25519",
-                "x": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs",
+                "x": "T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U",
+                "kid": "agent-key-1",
                 "alg": "Ed25519"
               }
             },
             "r3_uri": "https://calendar.example.com/r3/call/2ubr0f63xdkau7-m",
-            "r3_s256": "lnkfD3FC_QiYWk9X0xCzTpYtsm1z3zcwhdct2aSU6KE",
+            "r3_s256": "IFQAqIBNGHb2497P9lqAb6YHTiKit2APmnG1XW7qM14",
             "r3_granted": {
               "vocabulary": "urn:openid:aauth:vocabulary:mcp",
               "operations": [
@@ -309,18 +475,18 @@
                 }
               ]
             },
-            "iat": 1741824102,
-            "exp": 1741824132
+            "iat": 1776223260,
+            "exp": 1776223290
           },
-          "signature_b64": "MEYCIQDper_call_auth_token_narrow_grant_display_only"
+          "signature_b64": "A4g6Qf71Vl8VWBsubLonaxLm2x6oapHjK6qneLUchuaXfBjrWSOF6BBgUx5mQl0c-AjVpQciJdy78UeY_Wnz4Q"
         }
       ],
       "annotations": [
-        "The PS presents the resource token to the AS, which fetches the proposal at r3_uri and hashes the bytes it receives against r3_s256.",
+        "The PS presents the resource token, the agent token, and the presented auth token to the AS (signing with sig=jwks_uri, dwk=\"aauth-person.json\"). The AS verifies the auth token against the resource token — on a step-up in four-party, it is the AS's own token — then, which fetches the proposal at r3_uri and hashes the bytes it receives against r3_s256.",
         "The AS evaluates parameters per policy; the PS renders display for the person's consent. Whether either machine-evaluates the parameters — auto-denying a payment over a threshold, say — is deployment policy. The parameters are in the proposal either way.",
         "On approval the AS issues a per-call auth token that echoes the proposal's r3_uri and r3_s256 and lists the now-approved operation in r3_granted.",
         "There is no separate binding claim. The reference IS the binding: the proposal's digest names one set of parameters, and the resource holds the bytes.",
-        "The token is narrow — one operation — and short-lived."
+        "The token is narrow — one operation — short-lived, and expires no later than the auth token presented on the call. It is single-use: the resource executes one invocation under it."
       ],
       "r3_document": {
         "vocabulary": "urn:openid:aauth:vocabulary:mcp",
@@ -339,15 +505,15 @@
             "ceo@example.com"
           ],
           "agenda": {
-            "s256": "3RkQ2mVvHhcXm4tX8s0nJ0hVQGmXaLZ5F1sZ3B7yqAo",
-            "excerpt": "1. Q2 actuals vs plan  2. Headcount …",
+            "s256": "5-2SAUMW_X_IGRLnLkhCVsJ6K9WxnEb6W3fZn0UoTEw",
+            "excerpt": "1. Q2 actuals vs plan 2. Headcount for H2 …",
             "media_type": "text/plain"
           }
         },
         "display": {
           "summary": "Create one calendar event and invite three people",
           "irreversible": "Invitations are sent immediately and cannot be unsent",
-          "detail": "## Action\nCreate a calendar event\n\n## To\nalice@example.com, cfo@example.com, ceo@example.com\n\n## Details\nBudget Review, 2026-05-15 09:00–10:00 UTC\n\n## Content\n1. Q2 actuals vs plan  2. Headcount …\n\n## Irreversible\nInvitations are sent immediately and cannot be unsent"
+          "detail": "## Action\nCreate a calendar event\n\n## To\nalice@example.com, cfo@example.com, ceo@example.com\n\n## Details\nBudget Review, 2026-05-15 09:00–10:00 UTC\n\n## Content\n1. Q2 actuals vs plan 2. Headcount for H2 …\n\n## Irreversible\nInvitations are sent immediately and cannot be unsent"
         }
       }
     },
@@ -372,7 +538,7 @@
         {
           "name": "Per-Call Auth Token",
           "typ": "aa-auth+jwt",
-          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwianRpIjoiYXQtcGVyY2FsbC1mNGMyIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJlNGRhM2I3ZmJiY2UyMzQ1ZDc3NzJiMDY3NGEzMThkNSIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJOemJMc1hoOHVEQ2NkLTZNTndYRjRXXzdub1dYRlpBZkhreFpzUkdDOVhzIiwiYWxnIjoiRWQyNTUxOSJ9fSwicjNfdXJpIjoiaHR0cHM6Ly9jYWxlbmRhci5leGFtcGxlLmNvbS9yMy9jYWxsLzJ1YnIwZjYzeGRrYXU3LW0iLCJyM19zMjU2IjoibG5rZkQzRkNfUWlZV2s5WDB4Q3pUcFl0c20xejN6Y3doZGN0MmFTVTZLRSIsInIzX2dyYW50ZWQiOnsidm9jYWJ1bGFyeSI6InVybjpvcGVuaWQ6YWF1dGg6dm9jYWJ1bGFyeTptY3AiLCJvcGVyYXRpb25zIjpbeyJ0b29sIjoiY3JlYXRlX2NhbGVuZGFyX2V2ZW50In1dfSwiaWF0IjoxNzQxODI0MTAyLCJleHAiOjE3NDE4MjQxMzJ9.BtPA8B00HN4wh_Lvogm5Z_V2yIdf5GskA7CHbtayh-JJsky9fU75y1NYhzFqtDkV4I6J7ty-c9Sfu91_yO93IA",
+          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImFzLWtleS0xIiwidHlwIjoiYWEtYXV0aCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FzLmV4YW1wbGUuY29tIiwiZHdrIjoiYWF1dGgtYWNjZXNzLmpzb24iLCJhdWQiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tIiwianRpIjoiYXQtcGVyY2FsbC1mNGMyIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJzdWIiOiJlNGRhM2I3ZmJiY2UyMzQ1ZDc3NzJiMDY3NGEzMThkNSIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJyM191cmkiOiJodHRwczovL2NhbGVuZGFyLmV4YW1wbGUuY29tL3IzL2NhbGwvMnVicjBmNjN4ZGthdTctbSIsInIzX3MyNTYiOiJJRlFBcUlCTkdIYjI0OTdQOWxxQWI2WUhUaUtpdDJBUG1uRzFYVzdxTTE0IiwicjNfZ3JhbnRlZCI6eyJ2b2NhYnVsYXJ5IjoidXJuOm9wZW5pZDphYXV0aDp2b2NhYnVsYXJ5Om1jcCIsIm9wZXJhdGlvbnMiOlt7InRvb2wiOiJjcmVhdGVfY2FsZW5kYXJfZXZlbnQifV19LCJpYXQiOjE3NzYyMjMyNjAsImV4cCI6MTc3NjIyMzI5MH0.fk8tcB4gYv1D0fILPNhF7lOHPxyUSS9YB2tJdauj6LOh5W6d0-MheOT7_atJ-v7m6llVnYobETgzrGKIEwaeYA",
           "header": {
             "alg": "ES256",
             "kid": "as-key-1",
@@ -389,12 +555,13 @@
               "jwk": {
                 "kty": "OKP",
                 "crv": "Ed25519",
-                "x": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs",
+                "x": "T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U",
+                "kid": "agent-key-1",
                 "alg": "Ed25519"
               }
             },
             "r3_uri": "https://calendar.example.com/r3/call/2ubr0f63xdkau7-m",
-            "r3_s256": "lnkfD3FC_QiYWk9X0xCzTpYtsm1z3zcwhdct2aSU6KE",
+            "r3_s256": "IFQAqIBNGHb2497P9lqAb6YHTiKit2APmnG1XW7qM14",
             "r3_granted": {
               "vocabulary": "urn:openid:aauth:vocabulary:mcp",
               "operations": [
@@ -403,10 +570,10 @@
                 }
               ]
             },
-            "iat": 1741824102,
-            "exp": 1741824132
+            "iat": 1776223260,
+            "exp": 1776223290
           },
-          "signature_b64": "MEYCIQDper_call_auth_token_narrow_grant_display_only"
+          "signature_b64": "fk8tcB4gYv1D0fILPNhF7lOHPxyUSS9YB2tJdauj6LOh5W6d0-MheOT7_atJ-v7m6llVnYobETgzrGKIEwaeYA"
         }
       ],
       "is_response": true,
@@ -429,7 +596,7 @@
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000200",
         "Signature": "sig=:UjNBdXRoVG9rZW5QcmVzZW50ZWRWaWFTaWduYXR1cmVLZXlFeGFtcGxlQnl0ZXM:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMta2V5LTEiLCJ0eXAiOiJhYS1hdXRoK2p3dCJ9…\"",
-        "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:"
+        "Content-Digest": "sha-256=:/G9aclQCuuCEw5hkXgAOmf/TdVQQf7mL1Loh/ibXptU=:"
       },
       "request_body": {
         "name": "create_calendar_event",
@@ -441,7 +608,8 @@
             "alice@example.com",
             "cfo@example.com",
             "ceo@example.com"
-          ]
+          ],
+          "agenda": "1. Q2 actuals vs plan\n2. Headcount for H2\n3. Vendor renewals"
         }
       },
       "response_status": 201,
@@ -458,14 +626,15 @@
       },
       "tokens": [],
       "annotations": [
-        "The agent retries with the per-call auth token and the same parameters.",
+        "The agent retries with the per-call auth token and the same parameters, including the full agenda text.",
         "The resource recovers the proposal from its store via r3_s256 and MUST verify that the actual parameters match the approved ones.",
         "For any parameter represented as a digest — the agenda here — it MUST verify BASE64URL(SHA-256(presented value)) equals the stored s256. If anything differs it MUST reject the call.",
-        "An approval to invite three named people cannot be replayed against a different invitee list, and an approval to email one recipient cannot be replayed against another."
+        "An approval to invite three named people cannot be replayed against a different invitee list, and an approval to email one recipient cannot be replayed against another.",
+        "The resource marks the stored proposal consumed. A repeated presentation of the same per-call auth token is answered from the retained result, keyed by its jti — never executed twice."
       ],
       "signature": {
         "scheme": "jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": calendar.example.com\n\"@path\": /mcp/tools/call\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMta2V5LTEiLCJ0eXAiOiJhYS1hdXRoK2p3dCJ9…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000200",
+        "signature_base": "\"@method\": POST\n\"@authority\": calendar.example.com\n\"@path\": /mcp/tools/call\n\"content-type\": application/json\n\"content-digest\": sha-256=:/G9aclQCuuCEw5hkXgAOmf/TdVQQf7mL1Loh/ibXptU=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMta2V5LTEiLCJ0eXAiOiJhYS1hdXRoK2p3dCJ9…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000200",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000200",
         "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYXMta2V5LTEiLCJ0eXAiOiJhYS1hdXRoK2p3dCJ9…\"",
         "covered_components": [

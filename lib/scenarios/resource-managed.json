@@ -68,7 +68,7 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "8byvGd-PR3uOLeS_HYOpbW7OD_8whUuDRnadQOL83-3jp5V_zwPUkKvBZ-WmB26EaWGey4bVktpWtpykEOy_Bw"
+          "signature_b64": "lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw"
         }
       ],
       "signature": {
@@ -142,7 +142,7 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "8byvGd-PR3uOLeS_HYOpbW7OD_8whUuDRnadQOL83-3jp5V_zwPUkKvBZ-WmB26EaWGey4bVktpWtpykEOy_Bw"
+          "signature_b64": "lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw"
         }
       ],
       "signature": {
@@ -235,7 +235,9 @@
         "response_headers": {
           "Location": "https://api.example/pending/c3e1f2a4b8d90675",
           "Retry-After": "2",
-          "AAuth-Requirement": "requirement=interaction; url=\"https://api.example/interact?code=c3e1f2a4b8d90675\"; code=\"C3E1-F2A4\""
+          "Cache-Control": "no-store",
+          "Content-Type": "application/json",
+          "AAuth-Requirement": "requirement=interaction; url=\"https://api.example/interact\"; code=\"C3E1-F2A4\""
         },
         "response_body": {
           "status": "pending"
@@ -267,7 +269,7 @@
               "iat": 1776222894,
               "exp": 1776226494
             },
-            "signature_b64": "8byvGd-PR3uOLeS_HYOpbW7OD_8whUuDRnadQOL83-3jp5V_zwPUkKvBZ-WmB26EaWGey4bVktpWtpykEOy_Bw"
+            "signature_b64": "lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw"
           }
         ],
         "signature": {
@@ -286,7 +288,7 @@
           "Resource verifies the agent's signature and identity.",
           "Agent is not yet authorized — user must authenticate first.",
           "Resource returns 202 with AAuth-Requirement: requirement=interaction.",
-          "The interaction URL is the resource's own OIDC login page — no PS or AS is involved.",
+          "The interaction url is the resource's own OIDC login page — no PS or AS is involved. It MUST be https with no query or fragment: the agent appends ?code= itself.",
           "The agent extracts the pending URL (Location) for polling and the interaction URL for the user."
         ],
         "is_response": false
@@ -306,8 +308,10 @@
         "request_body": null,
         "response_status": 202,
         "response_headers": {
-          "Content-Type": "application/json",
-          "Retry-After": "2"
+          "Location": "https://api.example/pending/c3e1f2a4b8d90675",
+          "Retry-After": "2",
+          "Cache-Control": "no-store",
+          "Content-Type": "application/json"
         },
         "response_body": {
           "status": "pending"
@@ -339,7 +343,7 @@
               "iat": 1776222894,
               "exp": 1776226494
             },
-            "signature_b64": "8byvGd-PR3uOLeS_HYOpbW7OD_8whUuDRnadQOL83-3jp5V_zwPUkKvBZ-WmB26EaWGey4bVktpWtpykEOy_Bw"
+            "signature_b64": "lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw"
           }
         ],
         "signature": null,
@@ -352,9 +356,9 @@
         "step": 3,
         "from": "user",
         "to": "resource",
-        "label": "User opens interaction URL → OIDC login → approves",
+        "label": "User opens {url}?code={code} → OIDC login → approves",
         "method": "GET",
-        "url": "https://api.example/interact?code=c3e1f2a4b8d90675",
+        "url": "https://api.example/interact?code=C3E1-F2A4",
         "request_headers": {
           "Cookie": "session=browser-session-xyz"
         },
@@ -455,7 +459,7 @@
               "iat": 1776222894,
               "exp": 1776226494
             },
-            "signature_b64": "8byvGd-PR3uOLeS_HYOpbW7OD_8whUuDRnadQOL83-3jp5V_zwPUkKvBZ-WmB26EaWGey4bVktpWtpykEOy_Bw"
+            "signature_b64": "lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw"
           }
         ],
         "signature": null,
@@ -516,7 +520,7 @@
               "iat": 1776222894,
               "exp": 1776226494
             },
-            "signature_b64": "8byvGd-PR3uOLeS_HYOpbW7OD_8whUuDRnadQOL83-3jp5V_zwPUkKvBZ-WmB26EaWGey4bVktpWtpykEOy_Bw"
+            "signature_b64": "lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw"
           }
         ],
         "signature": {

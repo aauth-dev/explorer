@@ -30,13 +30,13 @@ const KEY_CONCEPTS = [
     icon: FileJson,
     color: "text-teal-600 dark:text-teal-400",
     label: "Resource-declared",
-    desc: "The resource defines authorization semantics in a signed R3 document. The agent cannot modify or reframe it — directionality is resource → AS, not client → AS.",
+    desc: "The resource defines authorization semantics in an R3 document, and the resource token pins its hash. The agent cannot modify or reframe it — directionality is resource → issuer, not client → issuer.",
   },
   {
     icon: Shield,
     color: "text-blue-600 dark:text-blue-400",
     label: "Agent opacity",
-    desc: "Agents carry a hash of a document they cannot read. R3 document endpoints are restricted to the resource's AS only. The agent never sees the display.irreversible field it's triggering.",
+    desc: "Agents carry a hash of a document they cannot read. The resource serves an R3 document only on a request signed by the AS or the PS entitled to it. The agent never sees the display text the person is shown.",
   },
   {
     icon: Database,
@@ -48,7 +48,7 @@ const KEY_CONCEPTS = [
     icon: Clock,
     color: "text-orange-600 dark:text-orange-400",
     label: "Per-call grants",
-    desc: "r3_per_call operations require per-call approval against actual parameters. The resource builds a proposal — a full R3 document with a parameters object — and the AS evaluates who is being emailed, how large the payment is, which record is deleted.",
+    desc: "r3_per_call operations require per-call approval against actual parameters. The resource builds a proposal — a full R3 document with a parameters object — and the issuer evaluates who is being emailed, how large the payment is, which record is deleted.",
   },
 ];
 
@@ -64,7 +64,7 @@ export default function R3OverviewPage() {
         <p className="max-w-2xl text-lg text-muted-foreground leading-relaxed">
           R3 replaces vague scope strings with structured, vocabulary-based authorization.
           Resources publish what operations they support in terms agents already understand —
-          MCP tools, OpenAPI operationIds, gRPC methods. Auth tokens carry{" "}
+          MCP tools, OpenAPI operationIds, gRPC methods, GraphQL fields, AsyncAPI operations, WSDL operations and OData entity sets. Auth tokens carry{" "}
           <code className="text-sm font-mono bg-muted px-1.5 py-0.5 rounded">r3_granted</code>{" "}
           and{" "}
           <code className="text-sm font-mono bg-muted px-1.5 py-0.5 rounded">r3_per_call</code>

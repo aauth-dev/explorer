@@ -1,7 +1,7 @@
 {
   "id": "ps-asserted",
   "title": "PS Authorization Access (3-party)",
-  "description": "The resource has no access server. The agent first obtains a person token from its PS, presents it at the resource's authorization endpoint, and gets back a resource token whose aud is the PS URL. The PS resolves the person token the resource token names, applies the person's consent, and issues the auth token itself. The auth token's iss is the PS, and the resource applies its own policy to the claims it asserts.",
+  "description": "The resource has no access server. The agent first obtains a person token from its PS, presents it at the resource's authorization endpoint, and gets back a resource token whose aud is the PS URL. The agent sends the PS that resource token together with the person token it presented (presented_token). The PS verifies one against the other, applies the person's consent, and issues the auth token itself. The auth token's iss is the PS, and the resource applies its own policy to the claims it asserts.",
   "spec_section": "§ PS Authorization Access (Three-Party)",
   "category": "access",
   "demo_phase": 3,
@@ -33,7 +33,7 @@
       "request_headers": {
         "Host": "ps.example",
         "Content-Type": "application/json",
-        "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+        "Content-Digest": "sha-256=:r/MQRW15ph53Kc0ggNP1aFR8aSxMOIqXKxN2AdhwDp0=:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
         "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:"
@@ -78,12 +78,12 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "cGVyc29uVG9rZW5TaWduYXR1cmVJc3N1ZWRCeVRoZVBlcnNvblNlcnZlckV4YW1wbGVWYWx1ZQ"
+          "signature_b64": "nWu0PVwZ3hkjnywTZJcTGlxqVVO0i13zw4Wp9A868aV46eHS-RweoOqxWzGBn24i4TFjrxGwEa_4cFOzkVZ0DA"
         }
       ],
       "signature": {
         "scheme": "jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /person\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
+        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /person\n\"content-type\": application/json\n\"content-digest\": sha-256=:r/MQRW15ph53Kc0ggNP1aFR8aSxMOIqXKxN2AdhwDp0=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
         "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "covered_components": [
@@ -99,7 +99,7 @@
         "The agent signs with its agent token and names the resource it wants a person token for. resource is REQUIRED and becomes the token's aud.",
         "The PS issues aa-person+jwt with a directed sub for that resource and cnf.jwk bound to the agent's signing key.",
         "A person token carries no scope and no account — it identifies the person, it does not authorize anything.",
-        "The PS MAY require the person's approval first and return 202 with requirement=interaction."
+        "The PS MAY require the person's approval first and return 202 with requirement=interaction, if the agent sent capabilities [\"interaction\"]; otherwise a PS that must reach the person answers user_unreachable."
       ],
       "is_response": false
     },
@@ -113,7 +113,7 @@
       "request_headers": {
         "Host": "api.example",
         "Content-Type": "application/json",
-        "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+        "Content-Digest": "sha-256=:4DK20Kk78dU5wWMro+BQZP8tgnKxY+GrYpgybfO+1Nk=:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0…\"",
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
         "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:"
@@ -156,7 +156,7 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "cGVyc29uVG9rZW5TaWduYXR1cmVJc3N1ZWRCeVRoZVBlcnNvblNlcnZlckV4YW1wbGVWYWx1ZQ"
+          "signature_b64": "nWu0PVwZ3hkjnywTZJcTGlxqVVO0i13zw4Wp9A868aV46eHS-RweoOqxWzGBn24i4TFjrxGwEa_4cFOzkVZ0DA"
         },
         {
           "name": "Resource Token",
@@ -180,12 +180,12 @@
             "iat": 1776222894,
             "exp": 1776223194
           },
-          "signature_b64": "6QznE3sOp9JX6RY4a0olsuHZSIKAn5t4HwyxK9M8fOOIW9D2nQGR18uObb97Ui6BZdb0F8gTP7BqI5BO0WRsDA"
+          "signature_b64": "zR7JlSxKRgt3_BaQdivIZAhnazTTCBXq1-Xg_OP0OgOZT8FCj2ZSRT5ythEIG0MtYzdQWw6EIX-PtBIQKgzBDw"
         }
       ],
       "signature": {
         "scheme": "jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": api.example\n\"@path\": /authorize\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
+        "signature_base": "\"@method\": POST\n\"@authority\": api.example\n\"@path\": /authorize\n\"content-type\": application/json\n\"content-digest\": sha-256=:4DK20Kk78dU5wWMro+BQZP8tgnKxY+GrYpgybfO+1Nk=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
         "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0…\"",
         "covered_components": [
@@ -200,7 +200,7 @@
       "annotations": [
         "The agent presents the person token via Signature-Key — the authorization endpoint requires one. Without it the resource answers 401 with requirement=person-token.",
         "A resource MUST have verified a person token before it issues a resource token, so the identity in the resource token is PS-asserted, not agent-asserted.",
-        "KEY DIFFERENCE from four-party: aud = the PS URL, taken from the ps claim of the person token. The resource has no AS of its own.",
+        "KEY DIFFERENCE from four-party: aud = the PS URL: the iss of the person token the resource verified. The resource has no AS of its own.",
         "The resource token carries ps, sub and presented_jti copied from the person token, plus agent_jkt binding it to the agent's key. It carries no agent identifier.",
         "The same resource token can also arrive on a 401 with AAuth-Requirement: requirement=auth-token, when the agent calls an endpoint directly instead of the authorization endpoint."
       ],
@@ -216,13 +216,14 @@
       "request_headers": {
         "Host": "ps.example",
         "Content-Type": "application/json",
-        "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+        "Content-Digest": "sha-256=:rZcy5ax4QI7ev6autMG5/ejMQBDkNASk6fP0X4aR2sQ=:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000120",
         "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:"
       },
       "request_body": {
-        "resource_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2Uta2V5LTEiLCJ0eXAiOiJhYS1yZXNvdXJjZStqd3QifQ…"
+        "resource_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2Uta2V5LTEiLCJ0eXAiOiJhYS1yZXNvdXJjZStqd3QifQ.eyJpc3MiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZHdrIjoiYWF1dGgtcmVzb3VyY2UuanNvbiIsImF1ZCI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsImp0aSI6ImVjMTJjMDUyLWFiMTctNDllMS04OGQzLTVlMjMxN2JhODJjNCIsInBzIjoiaHR0cHM6Ly9wcy5leGFtcGxlIiwic3ViIjoiOGYxNGU0NWZjZWVhMTY3YTVhMzZkZWRkNGJlYTI1NDMiLCJwcmVzZW50ZWRfanRpIjoicHQtMzJkNjUzIiwiYWdlbnRfamt0IjoidGNQNzVhSWJwdlZtelowUC1MSVplb0x1YThTdUU4UkdNNHRPXzJPa1JwZyIsInNjb3BlIjoicmVhZCIsImlhdCI6MTc3NjIyMjg5NCwiZXhwIjoxNzc2MjIzMTk0fQ.zR7JlSxKRgt3_BaQdivIZAhnazTTCBXq1-Xg_OP0OgOZT8FCj2ZSRT5ythEIG0MtYzdQWw6EIX-PtBIQKgzBDw",
+        "presented_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0.eyJpc3MiOiJodHRwczovL3BzLmV4YW1wbGUiLCJkd2siOiJhYXV0aC1wZXJzb24uanNvbiIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUiLCJzdWIiOiI4ZjE0ZTQ1ZmNlZWExNjdhNWEzNmRlZGQ0YmVhMjU0MyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJqdGkiOiJwdC0zMmQ2NTMiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.nWu0PVwZ3hkjnywTZJcTGlxqVVO0i13zw4Wp9A868aV46eHS-RweoOqxWzGBn24i4TFjrxGwEa_4cFOzkVZ0DA"
       },
       "response_status": 200,
       "response_headers": {
@@ -254,7 +255,36 @@
             "iat": 1776222894,
             "exp": 1776223194
           },
-          "signature_b64": "6QznE3sOp9JX6RY4a0olsuHZSIKAn5t4HwyxK9M8fOOIW9D2nQGR18uObb97Ui6BZdb0F8gTP7BqI5BO0WRsDA"
+          "signature_b64": "zR7JlSxKRgt3_BaQdivIZAhnazTTCBXq1-Xg_OP0OgOZT8FCj2ZSRT5ythEIG0MtYzdQWw6EIX-PtBIQKgzBDw"
+        },
+        {
+          "name": "Person Token",
+          "typ": "aa-person+jwt",
+          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0.eyJpc3MiOiJodHRwczovL3BzLmV4YW1wbGUiLCJkd2siOiJhYXV0aC1wZXJzb24uanNvbiIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUiLCJzdWIiOiI4ZjE0ZTQ1ZmNlZWExNjdhNWEzNmRlZGQ0YmVhMjU0MyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJqdGkiOiJwdC0zMmQ2NTMiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.nWu0PVwZ3hkjnywTZJcTGlxqVVO0i13zw4Wp9A868aV46eHS-RweoOqxWzGBn24i4TFjrxGwEa_4cFOzkVZ0DA",
+          "header": {
+            "alg": "Ed25519",
+            "kid": "ps-key-1",
+            "typ": "aa-person+jwt"
+          },
+          "payload": {
+            "iss": "https://ps.example",
+            "dwk": "aauth-person.json",
+            "aud": "https://api.example",
+            "sub": "8f14e45fceea167a5a36dedd4bea2543",
+            "cnf": {
+              "jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U",
+                "kid": "agent-key-1",
+                "alg": "Ed25519"
+              }
+            },
+            "jti": "pt-32d653",
+            "iat": 1776222894,
+            "exp": 1776226494
+          },
+          "signature_b64": "nWu0PVwZ3hkjnywTZJcTGlxqVVO0i13zw4Wp9A868aV46eHS-RweoOqxWzGBn24i4TFjrxGwEa_4cFOzkVZ0DA"
         },
         {
           "name": "Auth Token",
@@ -285,12 +315,12 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "gNz9XMHu-nFP6s1HIdF_PrVewrYr9VoqIZzeRSWaUfZ9-KDjJwhScQLsFFVKVoRMK3xB0beRhPNms35ajwrOBw"
+          "signature_b64": "aJaHlD-IV5KOu-2VexlT9UZruMGsCUAUYJoPmKro3F7wALG1ybhEo4On_OiS_99D48lsEfj01kMin8Y5wskDAw"
         }
       ],
       "signature": {
         "scheme": "jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /auth-token\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000120",
+        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /auth-token\n\"content-type\": application/json\n\"content-digest\": sha-256=:rZcy5ax4QI7ev6autMG5/ejMQBDkNASk6fP0X4aR2sQ=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000120",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000120",
         "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "covered_components": [
@@ -305,7 +335,7 @@
       "annotations": [
         "The agent sends the resource token to its PS's auth_token_endpoint. It signs with its own agent token, not the person token.",
         "The PS sees aud = its own URL — no federation needed. It is the authority.",
-        "The PS looks up the person token named by presented_jti among those it issued and verifies ps, sub, mission_s256 and tenant match it exactly. Any mismatch is rejected.",
+        "presented_token is REQUIRED: the person token the agent showed the resource. The PS verifies it as a person token it issued, with aud = the resource token's iss and cnf.jwk = agent_jkt, then checks jti = presented_jti, iss = ps (itself), and that sub, mission_s256 and tenant match the resource token exactly. Any mismatch is invalid_resource_token.",
         "The PS verifies agent_jkt in the resource token is the JWK thumbprint of the key that signed this request.",
         "The PS issues the auth token: iss=PS, dwk=aauth-person.json, aud=resource, ps=PS, sub=the same directed identifier, cnf.jwk=the agent's public key.",
         "No AS is contacted. The PS is the sole token issuer in this mode."
@@ -364,7 +394,7 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "gNz9XMHu-nFP6s1HIdF_PrVewrYr9VoqIZzeRSWaUfZ9-KDjJwhScQLsFFVKVoRMK3xB0beRhPNms35ajwrOBw"
+          "signature_b64": "aJaHlD-IV5KOu-2VexlT9UZruMGsCUAUYJoPmKro3F7wALG1ybhEo4On_OiS_99D48lsEfj01kMin8Y5wskDAw"
         }
       ],
       "signature": {
@@ -382,7 +412,7 @@
       "annotations": [
         "The agent presents the PS-issued auth token in Signature-Key using sig=jwt, in place of the person token it used before.",
         "The resource verifies typ=aa-auth+jwt, iss=the PS named by ps, aud=this resource, and cnf.jwk against the key that signed the request.",
-        "It verifies sub is present and that (iss, sub) matches the record it established when it verified the person token.",
+        "It verifies sub is present and that (ps, sub) matches the record it established when it verified the person token.",
         "The auth token carries no agent identifier and no delegation chain. cnf binds it to one key; the resource enforces on sub and scope."
       ],
       "is_response": false
@@ -452,7 +482,7 @@
         "request_headers": {
           "Host": "ps.example",
           "Content-Type": "application/json",
-          "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+          "Content-Digest": "sha-256=:r/MQRW15ph53Kc0ggNP1aFR8aSxMOIqXKxN2AdhwDp0=:",
           "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
           "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
           "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:"
@@ -497,12 +527,12 @@
               "iat": 1776222894,
               "exp": 1776226494
             },
-            "signature_b64": "cGVyc29uVG9rZW5TaWduYXR1cmVJc3N1ZWRCeVRoZVBlcnNvblNlcnZlckV4YW1wbGVWYWx1ZQ"
+            "signature_b64": "nWu0PVwZ3hkjnywTZJcTGlxqVVO0i13zw4Wp9A868aV46eHS-RweoOqxWzGBn24i4TFjrxGwEa_4cFOzkVZ0DA"
           }
         ],
         "signature": {
           "scheme": "jwt",
-          "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /person\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
+          "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /person\n\"content-type\": application/json\n\"content-digest\": sha-256=:r/MQRW15ph53Kc0ggNP1aFR8aSxMOIqXKxN2AdhwDp0=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
           "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
           "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
           "covered_components": [
@@ -518,7 +548,7 @@
           "The agent signs with its agent token and names the resource it wants a person token for. resource is REQUIRED and becomes the token's aud.",
           "The PS issues aa-person+jwt with a directed sub for that resource and cnf.jwk bound to the agent's signing key.",
           "A person token carries no scope and no account — it identifies the person, it does not authorize anything.",
-          "The PS MAY require the person's approval first and return 202 with requirement=interaction."
+          "The PS MAY require the person's approval first and return 202 with requirement=interaction, if the agent sent capabilities [\"interaction\"]; otherwise a PS that must reach the person answers user_unreachable."
         ],
         "is_response": false
       },
@@ -532,7 +562,7 @@
         "request_headers": {
           "Host": "api.example",
           "Content-Type": "application/json",
-          "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+          "Content-Digest": "sha-256=:4DK20Kk78dU5wWMro+BQZP8tgnKxY+GrYpgybfO+1Nk=:",
           "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0…\"",
           "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
           "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:"
@@ -575,7 +605,7 @@
               "iat": 1776222894,
               "exp": 1776226494
             },
-            "signature_b64": "cGVyc29uVG9rZW5TaWduYXR1cmVJc3N1ZWRCeVRoZVBlcnNvblNlcnZlckV4YW1wbGVWYWx1ZQ"
+            "signature_b64": "nWu0PVwZ3hkjnywTZJcTGlxqVVO0i13zw4Wp9A868aV46eHS-RweoOqxWzGBn24i4TFjrxGwEa_4cFOzkVZ0DA"
           },
           {
             "name": "Resource Token",
@@ -599,12 +629,12 @@
               "iat": 1776222894,
               "exp": 1776223194
             },
-            "signature_b64": "6QznE3sOp9JX6RY4a0olsuHZSIKAn5t4HwyxK9M8fOOIW9D2nQGR18uObb97Ui6BZdb0F8gTP7BqI5BO0WRsDA"
+            "signature_b64": "zR7JlSxKRgt3_BaQdivIZAhnazTTCBXq1-Xg_OP0OgOZT8FCj2ZSRT5ythEIG0MtYzdQWw6EIX-PtBIQKgzBDw"
           }
         ],
         "signature": {
           "scheme": "jwt",
-          "signature_base": "\"@method\": POST\n\"@authority\": api.example\n\"@path\": /authorize\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
+          "signature_base": "\"@method\": POST\n\"@authority\": api.example\n\"@path\": /authorize\n\"content-type\": application/json\n\"content-digest\": sha-256=:4DK20Kk78dU5wWMro+BQZP8tgnKxY+GrYpgybfO+1Nk=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
           "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000060",
           "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0…\"",
           "covered_components": [
@@ -619,7 +649,7 @@
         "annotations": [
           "The agent presents the person token via Signature-Key — the authorization endpoint requires one. Without it the resource answers 401 with requirement=person-token.",
           "A resource MUST have verified a person token before it issues a resource token, so the identity in the resource token is PS-asserted, not agent-asserted.",
-          "KEY DIFFERENCE from four-party: aud = the PS URL, taken from the ps claim of the person token. The resource has no AS of its own.",
+          "KEY DIFFERENCE from four-party: aud = the PS URL: the iss of the person token the resource verified. The resource has no AS of its own.",
           "The resource token carries ps, sub and presented_jti copied from the person token, plus agent_jkt binding it to the agent's key. It carries no agent identifier.",
           "The same resource token can also arrive on a 401 with AAuth-Requirement: requirement=auth-token, when the agent calls an endpoint directly instead of the authorization endpoint."
         ],
@@ -635,14 +665,15 @@
         "request_headers": {
           "Host": "ps.example",
           "Content-Type": "application/json",
-          "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+          "Content-Digest": "sha-256=:rZcy5ax4QI7ev6autMG5/ejMQBDkNASk6fP0X4aR2sQ=:",
+          "Prefer": "wait=45",
           "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
           "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000120",
-          "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:",
-          "Prefer": "wait=45"
+          "Signature": "sig=:U2lnbmF0dXJlQnl0ZXNFeGFtcGxlVmFsdWVGb3JEZW1vbnN0cmF0aW9uUHVycG9zZXNPbmx5:"
         },
         "request_body": {
-          "resource_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2Uta2V5…"
+          "resource_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicmVzb3VyY2Uta2V5LTEiLCJ0eXAiOiJhYS1yZXNvdXJjZStqd3QifQ.eyJpc3MiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZHdrIjoiYWF1dGgtcmVzb3VyY2UuanNvbiIsImF1ZCI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsImp0aSI6ImVjMTJjMDUyLWFiMTctNDllMS04OGQzLTVlMjMxN2JhODJjNCIsInBzIjoiaHR0cHM6Ly9wcy5leGFtcGxlIiwic3ViIjoiOGYxNGU0NWZjZWVhMTY3YTVhMzZkZWRkNGJlYTI1NDMiLCJwcmVzZW50ZWRfanRpIjoicHQtMzJkNjUzIiwiYWdlbnRfamt0IjoidGNQNzVhSWJwdlZtelowUC1MSVplb0x1YThTdUU4UkdNNHRPXzJPa1JwZyIsInNjb3BlIjoicmVhZCIsImlhdCI6MTc3NjIyMjg5NCwiZXhwIjoxNzc2MjIzMTk0fQ.zR7JlSxKRgt3_BaQdivIZAhnazTTCBXq1-Xg_OP0OgOZT8FCj2ZSRT5ythEIG0MtYzdQWw6EIX-PtBIQKgzBDw",
+          "presented_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0.eyJpc3MiOiJodHRwczovL3BzLmV4YW1wbGUiLCJkd2siOiJhYXV0aC1wZXJzb24uanNvbiIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUiLCJzdWIiOiI4ZjE0ZTQ1ZmNlZWExNjdhNWEzNmRlZGQ0YmVhMjU0MyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJqdGkiOiJwdC0zMmQ2NTMiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.nWu0PVwZ3hkjnywTZJcTGlxqVVO0i13zw4Wp9A868aV46eHS-RweoOqxWzGBn24i4TFjrxGwEa_4cFOzkVZ0DA"
         },
         "response_status": 202,
         "response_headers": {
@@ -655,10 +686,40 @@
         "response_body": {
           "status": "pending"
         },
-        "tokens": [],
+        "tokens": [
+          {
+            "name": "Person Token",
+            "typ": "aa-person+jwt",
+            "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1wZXJzb24rand0In0.eyJpc3MiOiJodHRwczovL3BzLmV4YW1wbGUiLCJkd2siOiJhYXV0aC1wZXJzb24uanNvbiIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUiLCJzdWIiOiI4ZjE0ZTQ1ZmNlZWExNjdhNWEzNmRlZGQ0YmVhMjU0MyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJqdGkiOiJwdC0zMmQ2NTMiLCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.nWu0PVwZ3hkjnywTZJcTGlxqVVO0i13zw4Wp9A868aV46eHS-RweoOqxWzGBn24i4TFjrxGwEa_4cFOzkVZ0DA",
+            "header": {
+              "alg": "Ed25519",
+              "kid": "ps-key-1",
+              "typ": "aa-person+jwt"
+            },
+            "payload": {
+              "iss": "https://ps.example",
+              "dwk": "aauth-person.json",
+              "aud": "https://api.example",
+              "sub": "8f14e45fceea167a5a36dedd4bea2543",
+              "cnf": {
+                "jwk": {
+                  "kty": "OKP",
+                  "crv": "Ed25519",
+                  "x": "T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U",
+                  "kid": "agent-key-1",
+                  "alg": "Ed25519"
+                }
+              },
+              "jti": "pt-32d653",
+              "iat": 1776222894,
+              "exp": 1776226494
+            },
+            "signature_b64": "nWu0PVwZ3hkjnywTZJcTGlxqVVO0i13zw4Wp9A868aV46eHS-RweoOqxWzGBn24i4TFjrxGwEa_4cFOzkVZ0DA"
+          }
+        ],
         "signature": {
           "scheme": "jwt",
-          "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /auth-token\n\"content-type\": application/json\n\"content-digest\": sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000120",
+          "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /auth-token\n\"content-type\": application/json\n\"content-digest\": sha-256=:rZcy5ax4QI7ev6autMG5/ejMQBDkNASk6fP0X4aR2sQ=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000120",
           "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000120",
           "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
           "covered_components": [
@@ -672,7 +733,7 @@
         },
         "annotations": [
           "The PS sees aud = its own URL — it will issue directly, but it wants the person's consent for this scope first.",
-          "It resolves the person token named by presented_jti before anything else; a resource token whose claims do not match the token the PS issued is rejected outright.",
+          "presented_token is REQUIRED: the person token the agent showed the resource. The PS verifies it as a person token it issued, with aud = the resource token's iss and cnf.jwk = agent_jkt, then checks jti = presented_jti, iss = ps (itself), and that sub, mission_s256 and tenant match the resource token exactly. Any mismatch is invalid_resource_token.",
           "202 + a pending URL to poll and an interaction URL for the person to open.",
           "No AS is involved — the deferral is entirely within the PS."
         ],
@@ -693,9 +754,10 @@
         "request_body": null,
         "response_status": 202,
         "response_headers": {
-          "Content-Type": "application/json",
+          "Location": "https://ps.example/pending/b7f3e1a2d94c8076",
           "Retry-After": "2",
-          "Cache-Control": "no-store"
+          "Cache-Control": "no-store",
+          "Content-Type": "application/json"
         },
         "response_body": {
           "status": "pending"
@@ -711,9 +773,9 @@
         "step": 5,
         "from": "user",
         "to": "ps",
-        "label": "User opens interaction URL → grants consent",
+        "label": "User opens the interaction URL → consent page",
         "method": "GET",
-        "url": "https://ps.example/interact?code=b7f3e1a2d94c8076",
+        "url": "https://ps.example/interact?code=B7F3-E1A2",
         "request_headers": {
           "Cookie": "session=abc123"
         },
@@ -722,12 +784,12 @@
         "response_headers": {
           "Content-Type": "text/html"
         },
-        "response_body": "<div class=\"consent-page\"><h1>Approve Agent Access</h1><p>Agent: https://agent.example</p><p>Resource: https://api.example/data-auth</p><p>Scope: read</p><button>Approve</button></div>",
+        "response_body": "<div class=\"consent-page\"><h1>Approve Agent Access</h1><p>Agent: https://agent.example</p><p>Resource: https://api.example</p><p>Scope: read</p><button>Approve</button></div>",
         "tokens": [],
         "signature": null,
         "annotations": [
-          "PS renders a consent page. The user authenticates and approves.",
-          "Once approved, the pending request transitions to token-ready state."
+          "The user opens {url}?code={code}. The PS renders a consent page; the user authenticates and approves.",
+          "On approval the PS issues the auth token and resolves the agent's pending request."
         ],
         "is_response": false
       },
@@ -813,7 +875,7 @@
               "iat": 1776222894,
               "exp": 1776226494
             },
-            "signature_b64": "gNz9XMHu-nFP6s1HIdF_PrVewrYr9VoqIZzeRSWaUfZ9-KDjJwhScQLsFFVKVoRMK3xB0beRhPNms35ajwrOBw"
+            "signature_b64": "aJaHlD-IV5KOu-2VexlT9UZruMGsCUAUYJoPmKro3F7wALG1ybhEo4On_OiS_99D48lsEfj01kMin8Y5wskDAw"
           }
         ],
         "signature": null,
@@ -875,7 +937,7 @@
               "iat": 1776222894,
               "exp": 1776226494
             },
-            "signature_b64": "gNz9XMHu-nFP6s1HIdF_PrVewrYr9VoqIZzeRSWaUfZ9-KDjJwhScQLsFFVKVoRMK3xB0beRhPNms35ajwrOBw"
+            "signature_b64": "aJaHlD-IV5KOu-2VexlT9UZruMGsCUAUYJoPmKro3F7wALG1ybhEo4On_OiS_99D48lsEfj01kMin8Y5wskDAw"
           }
         ],
         "signature": {
@@ -892,7 +954,8 @@
         },
         "annotations": [
           "Agent presents the PS-issued auth token in the Signature-Key header using sig=jwt.",
-          "Resource verifies: typ=aa-auth+jwt, iss=trusted PS, aud=this resource, cnf.jwk matches signing key.",
+          "Resource verifies: typ=aa-auth+jwt, iss=the PS named by ps, aud=this resource, cnf.jwk matches signing key.",
+          "It verifies sub is present and that (ps, sub) matches the record it established when it verified the person token.",
           "Access granted. Scope reflects what the user approved."
         ],
         "is_response": false

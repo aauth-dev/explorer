@@ -38,8 +38,8 @@
       },
       "response_body": {
         "message": "Access granted based on agent identity!",
-        "agent": "https://agent.example",
-        "jkt": "5j5WMuITu8-cV1RdClUeNgnSg3aLJpCYiFvzcwDgYhI",
+        "agent": "aauth:local@agent.example",
+        "jkt": "tcP75aIbpvVmzZ0P-LIZeoLua8SuE8RGM4tO_2OkRpg",
         "policy_match": "agent in allowed_agents"
       },
       "tokens": [
@@ -69,7 +69,7 @@
             "iat": 1776222894,
             "exp": 1776226494
           },
-          "signature_b64": "8byvGd-PR3uOLeS_HYOpbW7OD_8whUuDRnadQOL83-3jp5V_zwPUkKvBZ-WmB26EaWGey4bVktpWtpykEOy_Bw"
+          "signature_b64": "lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw"
         }
       ],
       "signature": {

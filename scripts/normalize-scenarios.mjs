@@ -19,7 +19,10 @@
 //  - A token's `raw` is rebuilt from its decoded `header` and `payload`. When those
 //    change, the token is re-signed with a deterministic demo key, so it carries a
 //    real signature. The demo keys are not published: the signatures are illustrative.
+//    `signature_b64` is the third segment of `raw`.
 //  - An R3 document's `r3_s256` is recomputed when the document changed (vocabulary URNs).
+//  - A request's Content-Digest is the SHA-256 of its body as shown, serialized as compact
+//    JSON (RFC 9530). The signature base of the same step is updated to match.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -189,6 +192,7 @@ function normalize(file, doc) {
   const rawMap = new Map();
   let jwkFixes = 0;
   let tokens = 0;
+  let sigFields = 0;
   walk(doc, (o) => {
     if (!(typeof o.raw === "string" && isObj(o.header) && isObj(o.payload))) return;
     if (o.header.alg === "EdDSA") o.header.alg = "Ed25519";
@@ -206,6 +210,11 @@ function normalize(file, doc) {
       rawMap.set(o.raw, raw);
       o.raw = raw;
       tokens++;
+    }
+    const sig = o.raw.split(".")[2];
+    if ("signature_b64" in o && o.signature_b64 !== sig) {
+      o.signature_b64 = sig;
+      sigFields++;
     }
   });
 
@@ -234,7 +243,23 @@ function normalize(file, doc) {
     return out;
   });
 
+  // 6. Content-Digest over the request body as shown.
+  let digests = 0;
+  walk(doc, (o) => {
+    if (!isObj(o.request_headers) || o.request_body == null || typeof o.request_body === "string") return;
+    const key = Object.keys(o.request_headers).find((k) => k.toLowerCase() === "content-digest");
+    if (!key) return;
+    const old = o.request_headers[key];
+    const value = `sha-256=:${crypto.createHash("sha256").update(JSON.stringify(o.request_body)).digest("base64")}:`;
+    if (old === value) return;
+    o.request_headers[key] = value;
+    mapStrings(o, (s) => (s.includes(old) ? s.split(old).join(value) : s));
+    digests++;
+  });
+
   if (tokens) notes.push(`${tokens} token(s) rebuilt and re-signed`);
+  if (sigFields) notes.push(`${sigFields} signature_b64 value(s) taken from raw`);
+  if (digests) notes.push(`${digests} Content-Digest value(s) recomputed`);
   if (jwkFixes) notes.push(`${jwkFixes} JWK(s) given alg`);
   if (headerRewrites) notes.push(`${headerRewrites} string(s) with an EdDSA header rewritten`);
   if (algParams) notes.push(`${algParams} string(s) with an alg signature parameter`);
