@@ -20,7 +20,7 @@ const CLAIM_TOOLTIPS: Record<string, string> = {
   presented_jti: "The jti of the person token whose verification established ps and sub — presented with the request on a first challenge, or resolved from the resource's record on a step-up. The PS resolves that exact token and rejects any mismatch, which is what makes mission stripping detectable.",
   ps: "The person's Person Server. In a resource token, the iss of the person token the resource verified. In an auth token, the PS the person is represented by — and where an intermediary routes a downstream request.",
   scope: "Authorized scope/permissions granted by this token",
-  mission_s256: "The mission this token was issued under: the unpadded base64url SHA-256 of the approved mission blob's bytes. It is the only way a mission reaches a resource — the AAuth-Mission header was removed in -11.",
+  mission_s256: "The mission this token was issued under: the unpadded base64url SHA-256 of the approved mission blob's bytes. It is the only way a mission reaches a resource; there is no AAuth-Mission header.",
   approver: "HTTPS URL of the entity that approved the mission. A mission blob member; it appears in no token.",
   s256: "The mission identifier — the digest of the exact bytes the PS persisted as the mission blob",
   tenant: "Tenant identifier declaring the organization the person belongs to. Organizational context, not part of the identifier, which is (iss, sub).",
@@ -30,7 +30,7 @@ const CLAIM_TOOLTIPS: Record<string, string> = {
   r3_uri: "URI where the AS or PS can fetch the R3 document. Agents cannot fetch it.",
   r3_s256: "SHA-256 of the R3 document's bytes as served (base64url, unpadded). The hash is the document's identity, not the URI — it enables infinite caching and permanent audit records.",
   r3_granted: "Operations fully authorized. The resource serves these directly from the token, with no introspection and no R3 fetch.",
-  r3_per_call: "Operations authorized in principle but not for any specific call. The resource builds a per-call proposal from the actual parameters and challenges before serving. Named r3_conditional before R3 -02.",
+  r3_per_call: "Operations authorized in principle but not for any specific call. The resource builds a per-call proposal from the actual parameters and challenges before serving.",
 };
 
 function ClaimTooltip({ name }: { name: string }) {

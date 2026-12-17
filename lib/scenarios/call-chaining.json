@@ -1,7 +1,7 @@
 {
   "id": "call-chaining",
   "title": "Call Chaining (R1 acts as Agent to R2)",
-  "description": "Resource 1 needs data from Resource 2 to fulfil the agent's request, so R1 acts as an agent: it has its own agent identity and signing key. It routes the downstream request to the person server named by the ps claim of the upstream auth token — first for a person token for R2, then for the auth token. There is no delegation chain claim: -11 removed act, and the PS holds the chain because it authorizes every hop.",
+  "description": "Resource 1 needs data from Resource 2 to fulfil the agent's request, so R1 acts as an agent: it has its own agent identity and signing key. It routes the downstream request to the person server named by the ps claim of the upstream auth token — first for a person token for R2, then for the auth token. There is no delegation chain claim: the PS holds the chain because it authorizes every hop.",
   "spec_section": "§ Call Chaining",
   "category": "advanced",
   "demo_phase": 7,
@@ -434,7 +434,7 @@
       },
       "annotations": [
         "R1 sends the R2 resource token and the upstream auth token to the PS named by the upstream token's ps claim.",
-        "-11 removed the branch that routed a downstream request to the upstream AS. That required the two resources to share an access server, and was never stated as such. Routing is the ps claim now.",
+        "Routing follows the upstream token's ps claim, never the upstream AS: sending the downstream request to the upstream AS would require the two resources to share an access server.",
         "The PS resolves the person token named by presented_jti — the one it just issued to R1 for R2 — and confirms the resource token's claims match it.",
         "It evaluates the hop against the mission context when the upstream token carries mission_s256. Downstream scope is not required to be a subset of upstream scope: a downstream resource may do things the person and the original agent never could directly.",
         "The PS federates to AS2, which issues the auth token: aud=R2, ps=the person's PS, sub=R2's directed identifier, cnf=R1's key."

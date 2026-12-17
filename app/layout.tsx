@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "AAuth Protocol Explorer",
   description:
-    "Interactive visualizer for the AAuth autonomous authorization protocol — signing modes, resource access patterns, missions, and federation flows.",
+    "Interactive visualizer for AAuth Protocol 1.0 (OpenID Foundation) — signing, resource access modes, missions, and federation flows.",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: "/apple-icon.png",

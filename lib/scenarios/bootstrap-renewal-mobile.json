@@ -56,7 +56,7 @@
         "jkt_jwt": {
           "header": {
             "alg": "ES256",
-            "kid": "urn:jkt:sha-256:abc123enclavethumbprint",
+            "kid": "urn:openid:sk:jkt:sha-256:abc123enclavethumbprint",
             "typ": "jkt+jwt"
           },
           "payload": {
@@ -82,7 +82,7 @@
           "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpqa3Q6c2hhLTI1NjphYmMxMjNlbmNsYXZldGh1bWJwcmludCIsInR5cCI6ImprdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA5MDAwMCwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdFpYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIn19fQ.ZW5jbGF2ZV9zaWduYXR1cmVfb3Zlcl9uZXdfZXBoZW1lcmFsX2tleQ",
           "header": {
             "alg": "ES256",
-            "kid": "urn:jkt:sha-256:abc123enclavethumbprint",
+            "kid": "urn:openid:sk:jkt:sha-256:abc123enclavethumbprint",
             "typ": "jkt+jwt"
           },
           "payload": {
@@ -104,7 +104,7 @@
       "annotations": [
         "The durable enclave key (enrolled at bootstrap) signs a jkt-jwt.",
         "The jkt-jwt payload contains cnf.jwk — the new ephemeral public key.",
-        "kid in the header is the enclave key thumbprint: urn:jkt:sha-256:<thumbprint>.",
+        "kid in the header is the enclave key thumbprint: urn:openid:sk:jkt:sha-256:<thumbprint>.",
         "This chaining proves: whoever holds the enclave key authorizes this new ephemeral key.",
         "No user interaction is required — the enclave signs autonomously."
       ]
@@ -175,7 +175,7 @@
         "The Signature-Key header carries the jkt-jwt, linking the new ephemeral key back to the enclave.",
         "Request body is EMPTY — the jkt-jwt signature is sufficient proof; no attestation ceremony needed.",
         "Agent provider verifies: (1) HTTP sig with new ephemeral key, (2) jkt-jwt signed by enclave key, (3) cnf.jwk in jkt-jwt matches the signing key.",
-        "Agent provider derives enclave thumbprint from jkt-jwt header kid (urn:jkt:sha-256:...) and looks up the existing binding.",
+        "Agent provider derives enclave thumbprint from jkt-jwt header kid (urn:openid:sk:jkt:sha-256:...) and looks up the existing binding.",
         "On success, agent provider issues a fresh aa-agent+jwt bound to the NEW ephemeral key.",
         "The (ps_url, user_sub) → aauth:local@domain binding is unchanged — only the ephemeral key rotates."
       ]

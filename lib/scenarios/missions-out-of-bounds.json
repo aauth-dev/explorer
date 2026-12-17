@@ -1,7 +1,7 @@
 {
   "id": "missions-out-of-bounds",
   "title": "Out-of-Bounds Access (Mission Governance at the PS)",
-  "description": "Missions are immutable (§1279) and the resource never evaluates mission content — only the PS has the mission description, tool list, and log (§1193). Mission-level enforcement happens at the PS's token endpoint (§781, §1283, §1748). When an agent requests a scope that is inside its resource's policy but outside the approved mission, the resource still issues a resource token; the PS is the party that detects the mismatch, and per §797 responds with `202 + requirement=interaction` asking the user for consent. If the user declines, the agent must propose a new mission with a new s256.",
+  "description": "The approved mission blob is immutable and the resource never evaluates mission content — only the PS has the mission description, tool list, and log (Mission Log). Mission-level enforcement happens at the PS's auth token endpoint (PS Response, Mission Log). When an agent requests a scope that is inside its resource's policy but outside the approved mission, the resource still issues a resource token; the PS is the party that detects the mismatch, and responds with `202 + requirement=interaction` asking the user for consent. If the user declines, the agent must propose a new mission with a new s256.",
   "spec_section": "§ PS Token Endpoint / § Mission Log",
   "category": "missions",
   "demo_phase": 11,
@@ -338,8 +338,8 @@
       "signature": null,
       "annotations": [
         "User sees a consent prompt that makes the mission-scope mismatch explicit.",
-        "User has three valid responses per the spec: approve (adds to mission log — missions accumulate context per §1281), ask for clarification (§1281, §881), or deny.",
-        "For this demo the user chooses Deny — they prefer a clean new mission over stretching the existing one, consistent with the immutability framing in §1279."
+        "User has three valid responses per the spec: approve (adds to mission log — missions accumulate context per Mission Log), ask for clarification (Mission Log, Clarification Chat), or deny.",
+        "For this demo the user chooses Deny — they prefer a clean new mission over stretching the existing one, consistent with the approved blob being immutable."
       ],
       "is_response": false
     },
@@ -370,7 +370,7 @@
         "Agent learns that the PS's mission-scope consent check failed — the user declined.",
         "The spec does not define a dedicated 'out-of-mission-scope' error code; the PS uses the standard access_denied pattern familiar from OAuth.",
         "The original mission M1 is still ACTIVE (not terminated) — the agent can still operate within M1's original scope. It simply cannot broaden scope under M1.",
-        "To proceed with the analytics work, the agent must propose a NEW mission (§1279, missions are immutable)."
+        "To proceed with the analytics work, the agent must propose a NEW mission (the approved blob is immutable)."
       ],
       "is_response": false
     },
@@ -429,7 +429,7 @@
       "annotations": [
         "The agent proposes a fresh mission covering the broader scope.",
         "This is a NEW mission, not a mutation of M1. Missions are immutable — the blob's digest is its identifier.",
-        "-11 also added `action: update` at {mission_endpoint}/{mission_s256}, which records a change in the work without changing the blob. That is the right tool when the description still describes the work; here it no longer does.",
+        "There is also `action: update` at {mission_endpoint}/{mission_s256}, which records a change in the work without changing the blob. That is the right tool when the description still describes the work; here it no longer does.",
         "The PS returns 202 because it needs the person to review the new mission."
       ],
       "is_response": false

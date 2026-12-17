@@ -364,7 +364,7 @@
         ]
       },
       "annotations": [
-        "The agent POSTs the resource token to its PS's auth_token_endpoint (renamed from token_endpoint in -11), signing with its own agent token.",
+        "The agent POSTs the resource token to its PS's auth_token_endpoint, signing with its own agent token.",
         "The PS resolves the person token named by presented_jti and verifies ps, sub, mission_s256 and tenant match it exactly before doing anything else.",
         "aud is the AS, not the PS, so the PS federates on the agent's behalf (step 4 below).",
         "In this autonomous flow the PS federates synchronously and returns the auth token directly."

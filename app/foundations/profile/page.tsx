@@ -90,7 +90,7 @@ export default function SignaturesProfilePage() {
               </p>
             </div>
             <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-2">
-              <p className="text-xs font-semibold text-foreground">Signature-Key draft</p>
+              <p className="text-xs font-semibold text-foreground">OpenID Signature Keys</p>
               <p className="text-[11px] text-muted-foreground leading-relaxed">
                 Defines the <code className="text-[10px]">Signature-Key</code> header with 5 schemes
                 (<code className="text-[10px]">hwk, jkt-jwt, jwks_uri, jwt, x509</code>),{" "}
@@ -240,7 +240,7 @@ export default function SignaturesProfilePage() {
           Key discovery — <code className="text-[11px] bg-muted rounded px-1">dwk</code> values
         </h2>
         <p className="text-sm text-muted-foreground max-w-3xl">
-          The Signature-Key draft defines the <code className="text-[11px] bg-muted rounded px-1">dwk</code>{" "}
+          OpenID Signature Keys defines the <code className="text-[11px] bg-muted rounded px-1">dwk</code>{" "}
           (&quot;dot well-known&quot;) parameter abstractly. AAuth pins four concrete values — one per role —
           each rooted at <code className="text-[11px] bg-muted rounded px-1">{`{iss}/.well-known/{dwk}`}</code>.
         </p>
@@ -314,18 +314,18 @@ export default function SignaturesProfilePage() {
           </li>
           <li>
             <a
-              href="https://datatracker.ietf.org/doc/draft-hardt-httpbis-signature-key/"
+              href="https://openid.net/specs/openid-signature-keys-1_0.html"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
             >
-              draft-hardt-httpbis-signature-key — Signature-Key header & schemes{" "}
+              OpenID Signature Keys 1.0 — Signature-Key header & schemes{" "}
               <ExternalLink className="h-3 w-3" />
             </a>
           </li>
           <li>
             <span className="text-muted-foreground">
-              AAuth SPEC · §HTTP Message Signatures Profile
+              AAuth Protocol 1.0 · §HTTP Message Signatures Profile
             </span>
           </li>
         </ul>

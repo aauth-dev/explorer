@@ -48,7 +48,7 @@ const KEY_CONCEPTS = [
     icon: Clock,
     color: "text-orange-600 dark:text-orange-400",
     label: "Per-call grants",
-    desc: "r3_per_call operations require per-call approval against actual parameters. The resource builds a proposal — a full R3 document with a parameters object — and the AS evaluates who is being emailed, how large the payment is, which record is deleted. Named r3_conditional before R3 -02.",
+    desc: "r3_per_call operations require per-call approval against actual parameters. The resource builds a proposal — a full R3 document with a parameters object — and the AS evaluates who is being emailed, how large the payment is, which record is deleted.",
   },
 ];
 
@@ -58,7 +58,7 @@ export default function R3OverviewPage() {
       <div className="space-y-4">
         <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
           <Database className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-          <span>AAuth R3 — draft-hardt-aauth-r3 (exploratory)</span>
+          <span>AAuth Rich Resource Requests (R3) 1.0 — draft 00 (exploratory)</span>
         </div>
         <h1 className="text-4xl font-bold tracking-tight">Rich Resource Requests</h1>
         <p className="max-w-2xl text-lg text-muted-foreground leading-relaxed">

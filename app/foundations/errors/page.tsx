@@ -81,7 +81,7 @@ export default function ErrorModelPage() {
         <h1 className="text-3xl font-bold tracking-tight">Error Model</h1>
         <p className="text-muted-foreground max-w-3xl leading-relaxed">
           AAuth adopts the <code className="text-[11px] bg-muted rounded px-1">Signature-Error</code>{" "}
-          response header from the Signature-Key draft. Every verification failure returns a{" "}
+          response header from OpenID Signature Keys. Every verification failure returns a{" "}
           <code className="text-[11px] bg-muted rounded px-1">401</code> with a machine-readable
           error code — the response body is not authoritative.
         </p>
@@ -101,7 +101,7 @@ Signature-Error: error=invalid_input,
 Content-Type: application/problem+json
 
 {
-  "type": "urn:ietf:params:sig-error:invalid_input",
+  "type": "urn:openid:sk:sig-error:invalid_input",
   "title": "Missing required covered components",
   "status": 401
 }`}
@@ -213,12 +213,12 @@ Content-Type: application/problem+json
           </li>
           <li>
             <a
-              href="https://datatracker.ietf.org/doc/draft-hardt-httpbis-signature-key/"
+              href="https://openid.net/specs/openid-signature-keys-1_0.html#error-codes"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
             >
-              draft-hardt-httpbis-signature-key · §5 Signature-Error <ExternalLink className="h-3 w-3" />
+              OpenID Signature Keys 1.0 · Signature-Error <ExternalLink className="h-3 w-3" />
             </a>
           </li>
         </ul>

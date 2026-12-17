@@ -1,7 +1,7 @@
 {
   "id": "missions-completion",
   "title": "Mission Update & Completion",
-  "description": "-11 gave the mission its own URL. Both of the agent's post-approval operations happen at POST {mission_endpoint}/{mission_s256}, discriminated by an `action` member: `update` records a change in the work, and `completion` proposes that the mission is finished. Completion used to live on the interaction endpoint; it moved because it is a lifecycle transition, not transport — creation and completion have the same shape, the agent proposes and the person decides.",
+  "description": "A mission has its own URL. Both of the agent's post-approval operations happen at POST {mission_endpoint}/{mission_s256}, discriminated by an `action` member: `update` records a change in the work, and `completion` proposes that the mission is finished. Completion is a lifecycle transition, not transport — creation and completion have the same shape, the agent proposes and the person decides.",
   "spec_section": "§ Mission Update / § Mission Completion",
   "category": "missions",
   "demo_phase": 13,
@@ -203,7 +203,7 @@
         ]
       },
       "annotations": [
-        "Completion moved off the interaction endpoint in -11. It is a lifecycle transition, not something the agent needs the person for as transport.",
+        "Completion happens at the mission URL, not the interaction endpoint. It is a lifecycle transition, not something the agent needs the person for as transport.",
         "The mission is named by the path, not by a body member: POST {mission_endpoint}/{mission_s256}.",
         "action=completion and summary (Markdown) are both REQUIRED.",
         "The interaction endpoint keeps interaction, payment and question — the things the agent genuinely cannot do itself.",
@@ -233,7 +233,7 @@
         "PS notifies the user (push notification, email, or in-app) that the agent proposes completion.",
         "User reviews the Markdown summary at the PS's UI.",
         "User clicks Accept — PS will terminate the mission and return 200 to the agent.",
-        "Alternatively, the user MAY respond with follow-up questions via clarification (§1179), keeping the mission active."
+        "Alternatively, the user MAY respond with follow-up questions via clarification (Mission Completion), keeping the mission active."
       ],
       "is_response": false
     },

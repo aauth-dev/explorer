@@ -4,23 +4,31 @@ import { FileJson, AlertTriangle, Eye, Info } from "lucide-react";
 import { R3Document } from "@/lib/types";
 
 const VOCAB_LABELS: Record<string, string> = {
-  "urn:aauth:vocabulary:mcp": "MCP",
-  "urn:aauth:vocabulary:openapi": "OpenAPI",
-  "urn:aauth:vocabulary:grpc": "gRPC",
-  "urn:aauth:vocabulary:graphql": "GraphQL",
-  "urn:aauth:vocabulary:asyncapi": "AsyncAPI",
-  "urn:aauth:vocabulary:wsdl": "WSDL",
-  "urn:aauth:vocabulary:odata": "OData",
+  "urn:openid:aauth:vocabulary:mcp": "MCP",
+  "urn:openid:aauth:vocabulary:openapi": "OpenAPI",
+  "urn:openid:aauth:vocabulary:grpc": "gRPC",
+  "urn:openid:aauth:vocabulary:graphql": "GraphQL",
+  "urn:openid:aauth:vocabulary:asyncapi": "AsyncAPI",
+  "urn:openid:aauth:vocabulary:wsdl": "WSDL",
+  "urn:openid:aauth:vocabulary:odata": "OData",
 };
 
 function formatOperation(op: Record<string, unknown>, vocabulary: string): string {
-  if (vocabulary === "urn:aauth:vocabulary:mcp" && op.tool) return `tool: ${op.tool}`;
-  if (vocabulary === "urn:aauth:vocabulary:openapi" && op.operationId) return `operationId: ${op.operationId}`;
-  if (vocabulary === "urn:aauth:vocabulary:grpc" && op.method) return `method: ${op.method}`;
-  if (vocabulary === "urn:aauth:vocabulary:graphql" && op.operation) return `${op.type}: ${op.operation}`;
-  if (vocabulary === "urn:aauth:vocabulary:asyncapi" && op.operationId) return `${op.action}: ${op.operationId}`;
-  if (vocabulary === "urn:aauth:vocabulary:wsdl" && op.operation) return `operation: ${op.operation}`;
-  if (vocabulary === "urn:aauth:vocabulary:odata" && op.operation) return `operation: ${op.operation}`;
+  if (vocabulary === "urn:openid:aauth:vocabulary:mcp" && op.tool) return `tool: ${op.tool}`;
+  if (vocabulary === "urn:openid:aauth:vocabulary:openapi" && op.operationId) return `operationId: ${op.operationId}`;
+  if (vocabulary === "urn:openid:aauth:vocabulary:grpc" && op.method) return `method: ${op.method}`;
+  if (vocabulary === "urn:openid:aauth:vocabulary:graphql" && op.field) return `${op.type}: ${op.field}`;
+  if (vocabulary === "urn:openid:aauth:vocabulary:asyncapi" && op.operationId)
+    return op.action ? `${op.action}: ${op.operationId}` : `operationId: ${op.operationId}`;
+  if (vocabulary === "urn:openid:aauth:vocabulary:wsdl" && op.operation)
+    return op.service ? `${op.service}.${op.operation}` : `operation: ${op.operation}`;
+  if (vocabulary === "urn:openid:aauth:vocabulary:odata" && op.operation) {
+    let label = `operation: ${op.operation}`;
+    if (op.binding) label += ` (bound to ${op.binding})`;
+    if (Array.isArray(op.parameters)) label += ` (${op.parameters.join(", ")})`;
+    if (Array.isArray(op.methods)) label += ` [${op.methods.join(", ")}]`;
+    return label;
+  }
   return Object.entries(op).map(([k, v]) => `${k}: ${v}`).join(", ");
 }
 

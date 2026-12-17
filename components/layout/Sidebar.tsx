@@ -274,12 +274,12 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
       {/* Footer */}
       <div className="shrink-0 border-t border-border px-4 py-3">
         <a
-          href="https://github.com/dickhardt/AAuth/blob/main/draft-hardt-oauth-aauth-protocol.md"
+          href="https://openid.net/specs/aauth-protocol-1_0.html"
           target="_blank"
           rel="noopener noreferrer"
           className="text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
-          SPEC.md reference ↗
+          AAuth Protocol 1.0 spec ↗
         </a>
       </div>
     </div>

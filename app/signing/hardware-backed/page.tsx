@@ -119,7 +119,7 @@ Signature-Key: sig=jkt-jwt;jwt="eyJ0eXA…"`}
 
 // payload
 {
-  "iss": "urn:jkt:sha-256:NzbLsXh8…",
+  "iss": "urn:openid:sk:jkt:sha-256:NzbLsXh8…",
   "iat": 1730217000,
   "exp": 1730303400,
   "cnf": {
@@ -259,17 +259,17 @@ Signature-Key: sig=jkt-jwt;jwt="eyJ0eXA…"`}
         <ul className="space-y-2 text-sm">
           <li>
             <span className="text-muted-foreground">
-              AAuth SPEC · §Agent Token Acquisition (renewal via stable key)
+              AAuth Bootstrap · key-refresh ceremony (renewal via stable key)
             </span>
           </li>
           <li>
             <a
-              href="https://datatracker.ietf.org/doc/draft-hardt-httpbis-signature-key/"
+              href="https://openid.net/specs/openid-signature-keys-1_0.html#jkt-jwt-scheme"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
             >
-              draft-hardt-httpbis-signature-key · §3.4 jkt-jwt scheme{" "}
+              OpenID Signature Keys 1.0 · jkt-jwt scheme{" "}
               <ExternalLink className="h-3 w-3" />
             </a>
           </li>

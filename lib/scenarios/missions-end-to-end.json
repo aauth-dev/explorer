@@ -2,7 +2,7 @@
   "id": "missions-end-to-end",
   "title": "Full Mission Lifecycle (End-to-End)",
   "description": "The complete mission lifecycle in a four-party deployment, from PS discovery to resource access. The mission is approved with a person token attached for the resource it named; the agent presents that person token at the resource's authorization endpoint; mission_s256 flows person token → resource token → auth token, one digest the whole way.",
-  "spec_section": "§ Mission Lifecycle",
+  "spec_section": "§ Mission Creation / § Mission Approval",
   "category": "missions",
   "demo_phase": 12,
   "participants": [
@@ -209,8 +209,7 @@
       "annotations": [
         "The agent fetches PS well-known metadata to discover the endpoints it needs.",
         "mission_endpoint is where the agent proposes missions, and where it later POSTs updates and its completion proposal at {mission_endpoint}/{mission_s256}.",
-        "person_token_endpoint is REQUIRED in -11: every PS MUST publish one and MUST issue person tokens from it.",
-        "auth_token_endpoint was called token_endpoint before -11.",
+        "person_token_endpoint is REQUIRED: every PS MUST publish one and MUST issue person tokens from it.",
         "mission_control_endpoint is the control plane — where parties other than the owning agent read and manage missions. Its operations are left to a companion specification."
       ],
       "is_response": false
@@ -395,7 +394,7 @@
       "signature": null,
       "annotations": [
         "The person approved — the next poll returns 200 with the approval response.",
-        "The response is {s256, mission, capabilities, person_tokens}. It is NOT the bare blob: -11 moved the blob into a base64url `mission` member so the digest covers an unambiguous byte sequence.",
+        "The response is {s256, mission, capabilities, person_tokens}. It is NOT the bare blob: the blob travels as a base64url `mission` member so the digest covers an unambiguous byte sequence.",
         "The agent decodes `mission`, computes SHA-256 over the decoded bytes, and compares the unpadded base64url result to `s256`. Verification is a SHOULD, and the agent may then store the mission however it likes.",
         "capabilities is NOT part of the blob and is not covered by the digest. It says whether the PS can currently reach the person — this moment, not a term of the mission.",
         "person_tokens is present because the proposal named `resources`: one mission-scoped person token per approved resource, each carrying mission_s256, sparing the agent a request each.",
@@ -528,7 +527,7 @@
       },
       "annotations": [
         "The agent presents the person token that came back with the approval — no separate request needed.",
-        "The resource MUST have verified a person token before it issues a resource token. mission_s256 arrives inside it; there is no AAuth-Mission header in -11.",
+        "The resource MUST have verified a person token before it issues a resource token. mission_s256 arrives inside it; there is no AAuth-Mission header.",
         "The resource issues aud=AS (four-party) and copies ps, sub, presented_jti and mission_s256 into the resource token.",
         "AAuth-Capabilities is still a resource-request header — that has not changed."
       ],
@@ -633,7 +632,7 @@
         ]
       },
       "annotations": [
-        "The agent submits the mission-bound resource token to the PS's auth_token_endpoint (token_endpoint before -11).",
+        "The agent submits the mission-bound resource token to the PS's auth_token_endpoint.",
         "The PS resolves the person token named by presented_jti and rejects any mismatch in ps, sub, mission_s256 or tenant.",
         "It then federates to the AS, signing with its own identity and passing the agent token alongside the resource token.",
         "The AS copies mission_s256 into the auth token unchanged. iss=AS, dwk=aauth-access.json."

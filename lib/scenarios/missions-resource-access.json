@@ -1,8 +1,8 @@
 {
   "id": "missions-resource-access",
   "title": "Mission Context at a Resource",
-  "description": "How a mission reaches a resource in -11: the agent names the mission when it asks its PS for a person token, the PS stamps mission_s256 into that token, the resource copies it into the resource token it issues, and the issuer copies it into the auth token. There is no AAuth-Mission header — the mission is never agent-asserted, and a resource reads it only from a PS-issued token.",
-  "spec_section": "§ Mission Context at Resources",
+  "description": "How a mission reaches a resource: the agent names the mission when it asks its PS for a person token, the PS stamps mission_s256 into that token, the resource copies it into the resource token it issues, and the issuer copies it into the auth token. There is no AAuth-Mission header — the mission is never agent-asserted, and a resource reads it only from a PS-issued token.",
+  "spec_section": "§ Agent Governance / § Resource Token",
   "category": "missions",
   "demo_phase": 10,
   "participants": [
@@ -198,7 +198,7 @@
         ]
       },
       "annotations": [
-        "The agent names the mission when it asks for a person token. This is where a mission enters the token chain in -11.",
+        "The agent names the mission when it asks for a person token. This is where a mission enters the token chain.",
         "The PS MUST verify the mission exists, is active and belongs to this agent, and MUST reject the request otherwise.",
         "The issued token carries mission_s256 and MUST NOT outlive the mission's expires_at.",
         "A person token is scoped to one resource and one mission, so an agent working across several of either holds one per combination.",
@@ -331,7 +331,7 @@
       },
       "annotations": [
         "The agent presents the person token it obtained in step 1 — the resource MUST have verified one before it issues a resource token.",
-        "The mission arrives inside that token as mission_s256. There is no AAuth-Mission header in -11: the header and its IANA registration were both removed.",
+        "The mission arrives inside that token as mission_s256. There is no AAuth-Mission header: a resource reads the mission only from a PS-issued token.",
         "The resource does not have the mission description or the tool list. Only the PS has those. It copies mission_s256 across verbatim without judging it.",
         "This is a four-party flow: the resource issues aud=AS. The resource token carries mission_s256, ps, sub and presented_jti.",
         "mission_s256 is REQUIRED in the resource token when the person token carried one — a resource MUST NOT omit it."
@@ -559,7 +559,7 @@
       "annotations": [
         "The PS returns the AS-minted auth token to the agent's step 3 request.",
         "The agent verifies typ, dwk, iss, aud, cnf.jwk against its own key, and sub against the person token it presented at the resource.",
-        "There is no act claim and no delegation chain in -11."
+        "An auth token carries no agent identifier and no delegation chain."
       ],
       "is_response": true
     },

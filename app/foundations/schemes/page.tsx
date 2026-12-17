@@ -94,7 +94,7 @@ export default function SchemesPage() {
         </div>
         <h1 className="text-3xl font-bold tracking-tight">Signature-Key Schemes</h1>
         <p className="text-muted-foreground max-w-3xl leading-relaxed">
-          The Signature-Key draft defines five schemes. AAuth profiles four of them, grouped into
+          OpenID Signature Keys defines five schemes. AAuth profiles four of them, grouped into
           two trust tiers. This page is the one-stop map of which scheme does what and where each
           lives in the protocol.
         </p>
@@ -291,12 +291,12 @@ export default function SchemesPage() {
           </li>
           <li>
             <a
-              href="https://datatracker.ietf.org/doc/draft-hardt-httpbis-signature-key/"
+              href="https://openid.net/specs/openid-signature-keys-1_0.html"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
             >
-              draft-hardt-httpbis-signature-key · full scheme grammar, structured-fields parsing,
+              OpenID Signature Keys 1.0 · full scheme grammar, structured-fields parsing,
               label correlation, multiple-signature rules, and the scheme registry{" "}
               <ExternalLink className="h-3 w-3" />
             </a>

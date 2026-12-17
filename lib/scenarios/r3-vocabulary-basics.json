@@ -2,7 +2,7 @@
   "id": "r3-vocabulary-basics",
   "title": "Vocabulary-Based Access",
   "description": "An agent discovers a resource's MCP vocabulary and declares the exact tools it needs. It presents a person token at the authorization endpoint; the resource maps the declared operations to an R3 document — a content-addressed authorization definition — and returns a resource token carrying the document's URI and SHA-256 hash. The PS federates with the AS, the AS fetches and verifies the document, and issues an auth token with r3_granted. The resource enforces directly from the token, with no introspection call.",
-  "spec_section": "R3 §4–6",
+  "spec_section": "R3 § Vocabularies / § Authorization Endpoint Extensions / § R3 Document",
   "category": "r3",
   "participants": [
     {
@@ -48,8 +48,8 @@
         "authorization_endpoint": "https://calendar.example.com/authorize",
         "as": "https://as.example.com",
         "r3_vocabularies": {
-          "urn:aauth:vocabulary:mcp": "https://calendar.example.com/mcp",
-          "urn:aauth:vocabulary:openapi": "https://calendar.example.com/openapi.json"
+          "urn:openid:aauth:vocabulary:mcp": "https://calendar.example.com/mcp",
+          "urn:openid:aauth:vocabulary:openapi": "https://calendar.example.com/openapi.json"
         }
       },
       "tokens": [],
@@ -77,7 +77,7 @@
       },
       "request_body": {
         "r3_operations": {
-          "vocabulary": "urn:aauth:vocabulary:mcp",
+          "vocabulary": "urn:openid:aauth:vocabulary:mcp",
           "operations": [
             {
               "tool": "list_calendar_events"
@@ -325,7 +325,7 @@
         "Cache-Control": "immutable"
       },
       "response_body": {
-        "vocabulary": "urn:aauth:vocabulary:mcp",
+        "vocabulary": "urn:openid:aauth:vocabulary:mcp",
         "operations": [
           {
             "tool": "list_calendar_events"
@@ -343,7 +343,7 @@
       },
       "tokens": [],
       "r3_document": {
-        "vocabulary": "urn:aauth:vocabulary:mcp",
+        "vocabulary": "urn:openid:aauth:vocabulary:mcp",
         "operations": [
           {
             "tool": "list_calendar_events"
@@ -362,7 +362,7 @@
       "annotations": [
         "The AS authenticates to the resource with its own HTTP Message Signature. The resource MUST reject a request for an R3 document that is not signed by the AS or PS entitled to it. Agents cannot fetch this endpoint.",
         "The AS hashes the bytes it received and compares to r3_s256 from the resource token. Mismatch → reject.",
-        "There is no version field on an R3 document. -02 removed it: no AAuth document carries a version or schema a recipient must understand, and a reader ignores members it does not recognize.",
+        "There is no version field on an R3 document: no AAuth document carries a version or schema a recipient must understand, and a reader ignores members it does not recognize.",
         "The hash is the document's identity, not the URI. The AS can cache a document that verifies against its hash forever.",
         "display is written by the resource — what IT does — not by the agent."
       ]
@@ -411,7 +411,7 @@
             "r3_uri": "https://calendar.example.com/r3/btu9e1iriwe6n36b",
             "r3_s256": "bTu9E1IriWe6n36bEBT7UsOj6q26TdInNTmR2osjMno",
             "r3_granted": {
-              "vocabulary": "urn:aauth:vocabulary:mcp",
+              "vocabulary": "urn:openid:aauth:vocabulary:mcp",
               "operations": [
                 {
                   "tool": "list_calendar_events"
