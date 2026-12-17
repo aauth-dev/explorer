@@ -114,7 +114,7 @@ Signature-Key: sig=jkt-jwt;jwt="eyJ0eXA…"`}
 {
   "typ": "jkt-s256+jwt",
   "alg": "ES256",
-  "jwk": { "kty": "EC", "crv": "P-256", "x": "...", "y": "..." }
+  "jwk": { "kty": "EC", "crv": "P-256", "x": "...", "y": "...", "alg": "ES256" }
 }
 
 // payload
@@ -125,7 +125,8 @@ Signature-Key: sig=jkt-jwt;jwt="eyJ0eXA…"`}
   "cnf": {
     "jwk": {
       "kty": "OKP", "crv": "Ed25519",
-      "x": "JrQLj5P_89iXES9-vFgrIy29clF9CC_oPPsw3c5D0bs"
+      "x": "JrQLj5P_89iXES9-vFgrIy29clF9CC_oPPsw3c5D0bs",
+      "alg": "Ed25519"
     }
   }
 }`}

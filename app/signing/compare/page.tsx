@@ -51,7 +51,7 @@ const MODES = [
     color: "text-purple-600 dark:text-purple-400",
     border: "border-purple-500/40",
     href: "/access/federated",
-    sigKeyHeader: 'sig=jwt;jwt="eyJhbGciOiJFZERTQSIsInR5cCI6ImFhLWFnZW50K2p3dCJ9…"',
+    sigKeyHeader: 'sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiYWEtYWdlbnQrand0In0…"',
     sigKeyHighlight: "text-purple-700 dark:text-purple-300",
     trustLevel: "Signed identity + Person Server",
     resourceLearns: "Agent identity, PS URL, bound signing key, delegation chain",
@@ -178,7 +178,7 @@ export default function SigningComparePage() {
             },
             {
               step: "2. Sign with Ed25519 private key",
-              code: `Signature-Input: sig=\n  ("@method" "@authority"\n   "@path" "signature-key")\n  ;created=1700000000\n  ;alg="ed25519"`,
+              code: `Signature-Input: sig=\n  ("@method" "@authority"\n   "@path" "signature-key")\n  ;created=1700000000`,
             },
             {
               step: "3. Attach 3 headers to request",

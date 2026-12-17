@@ -95,8 +95,6 @@ export interface MissionBlobData {
   description: string;
   /** Blob member `description` — the approved Markdown scope */
   markdown: string;
-  /** Blob member — HTTPS URL of the entity that approved the mission (always the PS today) */
-  approver: string;
   /** Blob member — the agent identifier the mission belongs to */
   agent: string;
   /** Blob member — ISO 8601; ensures the s256 is globally unique */

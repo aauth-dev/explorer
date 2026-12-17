@@ -7,7 +7,9 @@
     "dev:turbo": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "normalize": "node scripts/normalize-scenarios.mjs",
+    "normalize:check": "node scripts/normalize-scenarios.mjs --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.0",

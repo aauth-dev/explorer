@@ -60,7 +60,7 @@
         "Host": "api.example",
         "Accept": "application/json",
         "Signature-Key": "sig=hwk;jwk={\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"8SkOhjaTEJPL1PI1Sukzna7LZ4LtzI2lwUxnFyP_fQQ\",\"kid\":\"agent-key-1\"}",
-        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000;alg=\"ed25519\"",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
         "Signature": "sig=:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ:"
       },
       "request_body": null,
@@ -75,8 +75,8 @@
       "tokens": [],
       "signature": {
         "scheme": "hwk",
-        "signature_base": "\"@method\": GET\n\"@authority\": api.example\n\"@path\": /data\n\"signature-key\": sig=hwk;jwk={\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"8SkOhjaTEJPL1PI1Sukzna7LZ4LtzI2lwUxnFyP_fQQ\",\"kid\":\"agent-key-1\"}\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000;alg=\"ed25519\"",
-        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000;alg=\"ed25519\"",
+        "signature_base": "\"@method\": GET\n\"@authority\": api.example\n\"@path\": /data\n\"signature-key\": sig=hwk;jwk={\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"8SkOhjaTEJPL1PI1Sukzna7LZ4LtzI2lwUxnFyP_fQQ\",\"kid\":\"agent-key-1\"}\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
         "signature_key": "sig=hwk;jwk={\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"8SkOhjaTEJPL1PI1Sukzna7LZ4LtzI2lwUxnFyP_fQQ\",\"kid\":\"agent-key-1\"}",
         "covered_components": [
           "@method",

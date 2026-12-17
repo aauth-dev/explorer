@@ -32,7 +32,8 @@
           "kty": "OKP",
           "crv": "Ed25519",
           "x": "bmV3X2VwaGVtZXJhbF9rZXlfcHVibGljX2hlcmU",
-          "kid": "agent-key-2"
+          "kid": "agent-key-2",
+          "alg": "Ed25519"
         }
       },
       "tokens": [],
@@ -68,7 +69,8 @@
                 "kty": "OKP",
                 "crv": "Ed25519",
                 "x": "bmV3X2VwaGVtZXJhbF9rZXlfcHVibGljX2hlcmU",
-                "kid": "agent-key-2"
+                "kid": "agent-key-2",
+                "alg": "Ed25519"
               }
             }
           },
@@ -79,7 +81,7 @@
         {
           "name": "jkt-jwt",
           "typ": "jkt+jwt",
-          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpqa3Q6c2hhLTI1NjphYmMxMjNlbmNsYXZldGh1bWJwcmludCIsInR5cCI6ImprdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA5MDAwMCwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdFpYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIn19fQ.ZW5jbGF2ZV9zaWduYXR1cmVfb3Zlcl9uZXdfZXBoZW1lcmFsX2tleQ",
+          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpvcGVuaWQ6c2s6amt0OnNoYS0yNTY6YWJjMTIzZW5jbGF2ZXRodW1icHJpbnQiLCJ0eXAiOiJqa3Qrand0In0.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA5MDAwMCwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdFpYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIiwiYWxnIjoiRWQyNTUxOSJ9fX0.h5mhgSrCqwQjR-4DaYVffE2_atunI6h6nJz-Jk3vAZqI3ATA-QGgr_5UpwyTuIy1huYVAo7rHE9_uPhSgM81WQ",
           "header": {
             "alg": "ES256",
             "kid": "urn:openid:sk:jkt:sha-256:abc123enclavethumbprint",
@@ -94,7 +96,8 @@
                 "kty": "OKP",
                 "crv": "Ed25519",
                 "x": "bmV3X2VwaGVtZXJhbF9rZXlfcHVibGljX2hlcmU",
-                "kid": "agent-key-2"
+                "kid": "agent-key-2",
+                "alg": "Ed25519"
               }
             }
           },
@@ -117,7 +120,7 @@
       "method": "POST",
       "url": "https://agent.example/refresh",
       "request_headers": {
-        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\");created=1700086400;alg=\"ed25519\";keyid=\"agent-key-2\"",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\");created=1700086400;keyid=\"agent-key-2\"",
         "Signature-Key": "sig=jkt-jwt;jwt=\"eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpqa3Q6c2hhLTI1NjphYmMxMjMiLCJ0eXAiOiJqa3Qrand0In0.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA5MDAwMCwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdGVYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIn19fQ.ZW5jbGF2ZV9zaWduYXR1cmU\"",
         "Signature": "sig=:bmV3X2VwaGVtZXJhbF9rZXlfc2lnbmF0dXJlX2hlcmU:"
       },
@@ -127,15 +130,15 @@
         "Content-Type": "application/json"
       },
       "response_body": {
-        "agent_token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFnZW50LXNlcnZlci1rZXktMSIsInR5cCI6ImFhLWFnZW50K2p3dCJ9.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJzdWIiOiJhYXV0aDpsb2NhbEBhZ2VudC5leGFtcGxlIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJ1c2VyX3N1YiI6InVzZXJfc3ViXzEyMzQ1NiIsImp0aSI6InJlbmV3YWwtdG9rZW4tMjM0NTY3IiwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdGVYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIn19LCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDE3MjgwMH0.cmVuZXdhbF9hZ2VudF9zZXJ2ZXJfc2lnbmF0dXJlX2hlcmU"
+        "agent_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQtc2VydmVyLWtleS0xIiwidHlwIjoiYWEtYWdlbnQrand0In0.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJzdWIiOiJhYXV0aDpsb2NhbEBhZ2VudC5leGFtcGxlIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJ1c2VyX3N1YiI6InVzZXJfc3ViXzEyMzQ1NiIsImp0aSI6InJlbmV3YWwtdG9rZW4tMjM0NTY3IiwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdGVYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIn19LCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDE3MjgwMH0.cmVuZXdhbF9hZ2VudF9zZXJ2ZXJfc2lnbmF0dXJlX2hlcmU"
       },
       "tokens": [
         {
           "name": "Agent Token (renewed)",
           "typ": "aa-agent+jwt",
-          "raw": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFnZW50LXByb3ZpZGVyLWtleS0xIiwidHlwIjoiYWEtYWdlbnQrand0In0.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6InJlbmV3YWwtdG9rZW4tMjM0NTY3IiwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdFpYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIn19LCJwcyI6Imh0dHBzOi8vcHMuZXhhbXBsZSIsImlhdCI6MTcwMDA4NjQwMCwiZXhwIjoxNzAwMTcyODAwfQ.cmVuZXdhbF9hZ2VudF9zZXJ2ZXJfc2lnbmF0dXJlX2hlcmU",
+          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQtcHJvdmlkZXIta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6InJlbmV3YWwtdG9rZW4tMjM0NTY3IiwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdFpYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIiwiYWxnIjoiRWQyNTUxOSJ9fSwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDE3MjgwMH0.rsct1NvNGqfnvta52NadE-DrK8oiHu5_GtNzUGx9Li2QYSTdoca2sndUVmS9BTFITyD3BRkTWWyGJs2w6fefDw",
           "header": {
-            "alg": "EdDSA",
+            "alg": "Ed25519",
             "kid": "agent-provider-key-1",
             "typ": "aa-agent+jwt"
           },
@@ -149,7 +152,8 @@
                 "kty": "OKP",
                 "crv": "Ed25519",
                 "x": "bmV3X2VwaGVtZXJhbF9rZXlfcHVibGljX2hlcmU",
-                "kid": "agent-key-2"
+                "kid": "agent-key-2",
+                "alg": "Ed25519"
               }
             },
             "ps": "https://ps.example",
@@ -161,8 +165,8 @@
       ],
       "signature": {
         "scheme": "jkt-jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": agent.example\n\"@path\": /refresh\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\");created=1700086400;alg=\"ed25519\";keyid=\"agent-key-2\"",
-        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\");created=1700086400;alg=\"ed25519\";keyid=\"agent-key-2\"",
+        "signature_base": "\"@method\": POST\n\"@authority\": agent.example\n\"@path\": /refresh\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\");created=1700086400;keyid=\"agent-key-2\"",
+        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\");created=1700086400;keyid=\"agent-key-2\"",
         "signature_key": "sig=jkt-jwt;jwt=\"<jkt-jwt-token>\"",
         "covered_components": [
           "@method",

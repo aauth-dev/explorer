@@ -31,7 +31,7 @@ const DWK_VALUES = [
 
 const ALGORITHMS = [
   {
-    alg: "Ed25519 (EdDSA)",
+    alg: "Ed25519",
     level: "MUST",
     rfc: "RFC 8032",
     notes: "Recommended default for both agents and servers.",
