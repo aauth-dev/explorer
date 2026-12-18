@@ -9,68 +9,92 @@ export default function HardwareBackedPage() {
         <div className="flex items-center gap-2">
           <Radio className="h-4 w-4 text-blue-600 dark:text-blue-400" />
           <p className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
-            Message Signing · Pseudonymous tier
+            Message Signing · Bootstrap only
           </p>
         </div>
         <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">Hardware-backed</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Hardware Keys</h1>
           <code className="text-sm font-mono text-blue-700 dark:text-blue-300 bg-blue-500/10 rounded px-2 py-0.5">
             sig=jkt-jwt
           </code>
         </div>
         <p className="text-muted-foreground max-w-3xl leading-relaxed">
-          An enclave/hardware key signs a JWT that delegates signing authority to a fast ephemeral
-          key. Requests are signed at line rate by the ephemeral key; the JWT proves the delegation
-          came from the hardware-held identity.
+          A durable key in hardware signs a short JWT that names a fresh ephemeral key. The
+          ephemeral key signs the HTTP request; the JWT proves the durable key authorized it. AAuth
+          uses this in one place: when an agent refreshes its agent token at its agent provider.
         </p>
       </div>
 
-      {/* Why this exists */}
+      {/* Where it is used */}
+      <section className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-6 space-y-3">
+        <div className="flex items-center gap-2">
+          <Shield className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+          <h2 className="text-sm font-semibold">Not a scheme for AAuth requests</h2>
+        </div>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          AAuth requires an agent to sign every request to a resource, person server or access
+          server with <code className="text-[11px] bg-muted rounded px-1">sig=jwt</code>, presenting
+          an agent, person or auth token. A resource never sees{" "}
+          <code className="text-[11px] bg-muted rounded px-1">sig=jkt-jwt</code>. The scheme
+          appears only between an agent and its own agent provider, in the refresh ceremony that{" "}
+          <em>AAuth Bootstrap</em> describes. Bootstrap is informational guidance, so an agent
+          provider is free to refresh tokens another way.
+        </p>
+      </section>
+
+      {/* Why two keys */}
       <section className="rounded-xl border border-border bg-card p-6 space-y-3">
         <div className="flex items-center gap-2">
           <Cpu className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-          <h2 className="text-sm font-semibold">Why a second pseudonymous scheme?</h2>
+          <h2 className="text-sm font-semibold">Why two keys?</h2>
         </div>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          <code className="text-[11px] bg-muted rounded px-1">sig=hwk</code> is a self-contained
-          inline public key — ephemeral by nature. But many devices (TPM, Secure Enclave, StrongBox)
-          hold a <em>stable</em> private key in hardware that is slow to sign and may require user
-          interaction (biometric, PIN).
+          A key in the Secure Enclave, StrongBox or a TPM cannot be exported, but signing with it
+          can be slow and can ask the user for a biometric or PIN. A key in software is fast but
+          easier to steal. The two-key pattern uses each for what it is good at.
         </p>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          <code className="text-[11px] bg-muted rounded px-1">sig=jkt-jwt</code> (&quot;jacket jot&quot;)
-          bridges the two: the enclave key signs one JWT, and that JWT delegates to a fast software
-          key that signs every request. The hardware key&apos;s JWK Thumbprint URN is the stable
-          pseudonymous identity — no registration, no authority.
+          The <strong className="text-foreground">durable key</strong>{" "}lives for the whole install
+          and is the agent provider&apos;s enrollment anchor. It signs only at refresh, once per
+          agent-token lifetime. The <strong className="text-foreground">ephemeral key</strong>{" "}is
+          new at every refresh. Its public part goes in the agent token&apos;s{" "}
+          <code className="text-[11px] bg-muted rounded px-1">cnf.jwk</code>, and it signs every
+          AAuth request until the next refresh. A stolen ephemeral key is good for one agent-token
+          lifetime at most.
+        </p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Recipients cannot tell the difference: they verify the HTTP signature against{" "}
+          <code className="text-[11px] bg-muted rounded px-1">cnf.jwk</code> whichever pattern the
+          agent provider chose.
         </p>
       </section>
 
       {/* How it works */}
       <section className="space-y-3">
         <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          How it works
+          The refresh, step by step
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {[
             {
               step: "1",
-              title: "Identity key",
-              body: "A long-lived keypair lives in the hardware enclave.",
+              title: "New ephemeral key",
+              body: "With fewer than five minutes left on its agent token, the agent generates a fresh key pair in software.",
             },
             {
               step: "2",
-              title: "Ephemeral key",
-              body: "A short-lived software keypair is generated per session.",
+              title: "Naming JWT",
+              body: "The durable key signs a JWT whose cnf.jwk is the new ephemeral public key, with a jti and a short exp.",
             },
             {
               step: "3",
-              title: "Delegation JWT",
-              body: "Enclave signs a JWT binding the ephemeral pub key via the cnf claim.",
+              title: "Signed refresh",
+              body: "The ephemeral key signs POST /refresh; Signature-Key carries the naming JWT as sig=jkt-jwt.",
             },
             {
               step: "4",
-              title: "Fast signing",
-              body: "Every HTTP request is signed by the ephemeral key; the JWT proves authorization.",
+              title: "New agent token",
+              body: "The agent provider finds the enrollment by the durable key's thumbprint and issues a token with the same sub, bound to the ephemeral key.",
             },
           ].map((s) => (
             <div key={s.step} className="rounded-xl border border-border bg-card p-4 space-y-2">
@@ -94,145 +118,101 @@ export default function HardwareBackedPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
             <p className="text-xs font-semibold text-muted-foreground">
-              Request headers
+              Refresh request to the agent provider
             </p>
             <pre className="rounded bg-muted/50 p-3 text-[10px] font-mono text-muted-foreground overflow-x-auto leading-relaxed">
-{`GET /data HTTP/1.1
-Host: api.example
-Signature-Input: sig=("@method" "@authority"
-    "@path" "signature-key");created=1730217600
-Signature: sig=:<ephemeral-key-sig>:
-Signature-Key: sig=jkt-jwt;jwt="eyJ0eXA…"`}
+{`POST /refresh HTTP/1.1
+Host: agent.example
+Content-Type: application/json
+Content-Digest: sha-256=:RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=:
+Signature-Input: sig=("@method" "@authority" "@path"
+    "content-type" "content-digest"
+    "signature-key");created=1700086400
+Signature: sig=:<ephemeral-key signature>:
+Signature-Key: sig=jkt-jwt;jwt="eyJ0eXAiOiJqa3QtczI1Nitq…"
+
+{}`}
             </pre>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
             <p className="text-xs font-semibold text-muted-foreground">
-              JWT header & payload (inside <code className="text-[10px]">jwt=</code>)
+              Naming JWT (inside <code className="text-[10px]">jwt=</code>)
             </p>
             <pre className="rounded bg-muted/50 p-3 text-[10px] font-mono text-muted-foreground overflow-x-auto leading-relaxed">
-{`// header
+{`// header: the durable key, no kid
 {
   "typ": "jkt-s256+jwt",
   "alg": "ES256",
-  "jwk": { "kty": "EC", "crv": "P-256", "x": "...", "y": "...", "alg": "ES256" }
+  "jwk": { "kty": "EC", "crv": "P-256",
+           "x": "RrchO0-cIpopgXC5…", "y": "mT8J4Cet5Y1IN3xI…",
+           "alg": "ES256" }
 }
 
 // payload
 {
-  "iss": "urn:openid:sk:jkt:sha-256:NzbLsXh8…",
-  "iat": 1730217000,
-  "exp": 1730303400,
-  "cnf": {
-    "jwk": {
-      "kty": "OKP", "crv": "Ed25519",
-      "x": "JrQLj5P_89iXES9-vFgrIy29clF9CC_oPPsw3c5D0bs",
-      "alg": "Ed25519"
-    }
-  }
+  "iss": "urn:openid:sk:jkt:sha-256:9DrCR7n70ZyinJIzyFlUNr1uigXBh1uk90eIezxAWVI",
+  "iat": 1700086400,
+  "exp": 1700086700,
+  "jti": "jkt-a92c4e07-refresh",
+  "cnf": { "jwk": { "kty": "OKP", "crv": "Ed25519",
+                    "x": "DHr9BGD5W_xslsUh…", "alg": "Ed25519" } }
 }`}
             </pre>
           </div>
         </div>
-        <p className="text-[11px] text-muted-foreground">
-          The verifier checks the JWT (enclave signature → thumbprint → <code className="text-[10px]">iss</code>{" "}
-          equality), extracts <code className="text-[10px]">cnf.jwk</code>, then verifies the HTTP
-          signature with that ephemeral key.
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
+          The agent provider checks <code className="text-[10px]">typ</code>, computes the
+          thumbprint of the header <code className="text-[10px]">jwk</code> and requires{" "}
+          <code className="text-[10px]">iss</code> to be its thumbprint URI, verifies the JWT with
+          that key, checks <code className="text-[10px]">exp</code>, then verifies the HTTP
+          signature with <code className="text-[10px]">cnf.jwk</code>. It refuses a naming JWT
+          whose <code className="text-[10px]">jti</code> it has already accepted, so each refresh
+          takes a new durable-key signature.
         </p>
       </section>
 
-      {/* When AAuth uses it */}
+      {/* Platforms */}
       <section className="space-y-3">
         <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          When AAuth uses it
+          Where the durable key lives
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-xl border border-border bg-card p-5 space-y-2">
             <div className="flex items-center gap-2">
-              <RefreshCw className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              <p className="text-sm font-semibold">Agent-token renewal from a stable key</p>
+              <Cpu className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <p className="text-sm font-semibold">Mobile and desktop</p>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              When an agent&apos;s ephemeral agent token expires, the agent can renew it by sending a
-              new ephemeral public key in a <code className="text-[10px]">sig=jkt-jwt</code>{" "}
-              request signed by the stable hardware key — no user re-login required. Recorded at
-              enrollment, verified on renewal.
-            </p>
-            <p className="text-[10px] text-muted-foreground">
-              SPEC · §Agent Token Acquisition
+              Secure Enclave on iOS, StrongBox or the Android Keystore, a TPM or the macOS
+              Keychain. The agent provider often checks App Attest or Play Integrity at enrollment
+              and does not re-attest on every refresh: the durable-key signature already proves the
+              same key is asking.
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-5 space-y-2">
             <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              <p className="text-sm font-semibold">Mobile / IoT / laptop agents</p>
+              <RefreshCw className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <p className="text-sm font-semibold">Web apps and self-hosted agents</p>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Any agent whose platform offers a secure enclave (iOS Secure Enclave, Android
-              StrongBox, Windows TPM, macOS Keychain). Gives the resource a stable thumbprint for
-              per-device rate limiting / reputation without collecting identity.
+              In a browser, both keys are non-extractable WebCrypto keys; the two-key refresh is
+              the same. A self-hosted agent is its own agent provider and self-issues agent tokens,
+              so there is no refresh request and no jkt-jwt at all.
             </p>
           </div>
-        </div>
-      </section>
-
-      {/* vs hwk */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          hwk vs jkt-jwt
-        </h2>
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border bg-muted/20">
-                <th className="text-left px-5 py-3 text-xs font-medium text-muted-foreground">&nbsp;</th>
-                <th className="text-left px-5 py-3 text-xs font-medium text-blue-600 dark:text-blue-400">sig=hwk</th>
-                <th className="text-left px-5 py-3 text-xs font-medium text-blue-600 dark:text-blue-400">sig=jkt-jwt</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                {
-                  label: "Key lifetime",
-                  hwk: "Per session (ephemeral)",
-                  jkt: "Hardware identity key is stable; ephemeral key rotates with JWT exp",
-                },
-                {
-                  label: "Identity",
-                  hwk: "JWK Thumbprint of the inline key",
-                  jkt: "JWK Thumbprint URN of the enclave key — stable across sessions",
-                },
-                {
-                  label: "Performance cost",
-                  hwk: "One signature per request (fast)",
-                  jkt: "One enclave signature per JWT lifetime + fast signature per request",
-                },
-                {
-                  label: "Trust model",
-                  hwk: "TOFU on the inline key",
-                  jkt: "TOFU on the enclave thumbprint — implies but does not prove hardware protection",
-                },
-              ].map((row, i) => (
-                <tr key={row.label} className={`border-b border-border ${i % 2 ? "bg-muted/10" : ""}`}>
-                  <td className="px-5 py-3 text-xs text-muted-foreground">{row.label}</td>
-                  <td className="px-5 py-3 text-xs text-muted-foreground leading-relaxed">{row.hwk}</td>
-                  <td className="px-5 py-3 text-xs text-muted-foreground leading-relaxed">{row.jkt}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </section>
 
       {/* Further reading */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Link
-          href="/signing/pseudonymous"
+          href="/bootstrap/renewal-mobile"
           className="group rounded-xl border border-border bg-card p-5 space-y-2 hover:border-blue-500/40 transition-colors"
         >
-          <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">Same tier</p>
-          <p className="text-sm font-semibold">Pseudonymous (sig=hwk) →</p>
+          <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">Walkthrough</p>
+          <p className="text-sm font-semibold">Token Refresh — Mobile →</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            The inline-key variant — no hardware, no JWT wrapper.
+            The three steps of a two-key refresh, with real tokens and the signature base.
           </p>
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground group-hover:text-foreground">
             Explore <ArrowRight className="h-3 w-3" />
@@ -245,7 +225,7 @@ Signature-Key: sig=jkt-jwt;jwt="eyJ0eXA…"`}
           <p className="text-xs font-semibold text-cyan-600 dark:text-cyan-400">Foundations</p>
           <p className="text-sm font-semibold">Signature-Key Schemes →</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            All four schemes AAuth uses, side-by-side.
+            jwt for agents, jwks_uri for servers, and the schemes AAuth leaves out.
           </p>
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground group-hover:text-foreground">
             Explore <ArrowRight className="h-3 w-3" />
@@ -259,9 +239,14 @@ Signature-Key: sig=jkt-jwt;jwt="eyJ0eXA…"`}
         </p>
         <ul className="space-y-2 text-sm">
           <li>
-            <span className="text-muted-foreground">
-              AAuth Bootstrap · key-refresh ceremony (renewal via stable key)
-            </span>
+            <a
+              href="https://datatracker.ietf.org/doc/draft-hardt-aauth-bootstrap/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+            >
+              AAuth Bootstrap · Two-Key Refresh <ExternalLink className="h-3 w-3" />
+            </a>
           </li>
           <li>
             <a

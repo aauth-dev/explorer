@@ -41,9 +41,8 @@
         "strongbox_key": {
           "kty": "EC",
           "crv": "P-256",
-          "x": "YW5kcm9pZF9zdHJvbmdib3hfa2V5X3hfY29vcmQ",
-          "y": "YW5kcm9pZF9zdHJvbmdib3hfa2V5X3lfY29vcmQ",
-          "kid": "urn:openid:sk:jkt:sha-256:8QfKjL9mN2pT5rU3vW7xY1zB4cD6eF8gH0iJ2kL4mN",
+          "x": "2xLYCeOqH-pqF2JPWgQ2QdEnCnASuLV0GQyiOcSuOuU",
+          "y": "N0cZF_SwZFsZJ08bRmh6dQVknBCheDitH0PfZv7mDfU",
           "alg": "ES256"
         },
         "ephemeral_key": {
@@ -222,17 +221,24 @@
       "tokens": [
         {
           "name": "jkt-jwt",
-          "typ": "jkt+jwt",
-          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpvcGVuaWQ6c2s6amt0OnNoYS0yNTY6OFFmS2pMOW1OMnBUNXJVM3ZXN3hZMXpCNGNENmVGOGdIMGlKMmtMNG1OIiwidHlwIjoiamt0K2p3dCJ9.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJpYXQiOjE3MDAwMDAxMDAsImV4cCI6MTcwMDAwMDQwMCwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6IllXNWtjbTlwWkY5bGNHaGxiV1Z5WVd4ZmMybG5ibWx1WjE5clpYayIsImtpZCI6ImFuZHJvaWQtc2lnbmluZy1rZXktMSIsImFsZyI6IkVkMjU1MTkifX19.MdNv3UlrTOFx7lz8YTxiL6fSphMBhuwZni9JnK6zoBV3LywhgmA1efaHJ0BguV0Bo27H21xs2RkSA3hnSWSkZQ",
+          "typ": "jkt-s256+jwt",
+          "raw": "eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IjJ4TFlDZU9xSC1wcUYySlBXZ1EyUWRFbkNuQVN1TFYwR1F5aU9jU3VPdVUiLCJ5IjoiTjBjWkZfU3daRnNaSjA4YlJtaDZkUVZrbkJDaGVEaXRIMFBmWnY3bURmVSIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OlQ4ZVdFb3h4ZFhEUzJOanB1OFFMcE5ZTjV6TnVKQjgtUWx1eGdHTFo5YW8iLCJpYXQiOjE3MDAwMDAxMDAsImV4cCI6MTcwMDAwMDQwMCwianRpIjoiamt0LTdjMWU5YTQwLWFuZHJvaWQiLCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiWVc1a2NtOXBaRjlsY0dobGJXVnlZV3hmYzJsbmJtbHVaMTlyWlhrIiwia2lkIjoiYW5kcm9pZC1zaWduaW5nLWtleS0xIiwiYWxnIjoiRWQyNTUxOSJ9fX0.1Thl1ZalkYqklQSsv-iiIhCyjsBQDl2IBfDn3A65bqZRaefFDr3d9oFRSsiS0LY8LqKO8I6ihHYc1TLmqSOKhA",
           "header": {
+            "typ": "jkt-s256+jwt",
             "alg": "ES256",
-            "kid": "urn:openid:sk:jkt:sha-256:8QfKjL9mN2pT5rU3vW7xY1zB4cD6eF8gH0iJ2kL4mN",
-            "typ": "jkt+jwt"
+            "jwk": {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "2xLYCeOqH-pqF2JPWgQ2QdEnCnASuLV0GQyiOcSuOuU",
+              "y": "N0cZF_SwZFsZJ08bRmh6dQVknBCheDitH0PfZv7mDfU",
+              "alg": "ES256"
+            }
           },
           "payload": {
-            "iss": "https://agent.example",
+            "iss": "urn:openid:sk:jkt:sha-256:T8eWEoxxdXDS2Njpu8QLpNYN5zNuJB8-QluxgGLZ9ao",
             "iat": 1700000100,
             "exp": 1700000400,
+            "jti": "jkt-7c1e9a40-android",
             "cnf": {
               "jwk": {
                 "kty": "OKP",
@@ -243,14 +249,14 @@
               }
             }
           },
-          "signature_b64": "MdNv3UlrTOFx7lz8YTxiL6fSphMBhuwZni9JnK6zoBV3LywhgmA1efaHJ0BguV0Bo27H21xs2RkSA3hnSWSkZQ"
+          "signature_b64": "1Thl1ZalkYqklQSsv-iiIhCyjsBQDl2IBfDn3A65bqZRaefFDr3d9oFRSsiS0LY8LqKO8I6ihHYc1TLmqSOKhA"
         }
       ],
       "annotations": [
         "Agent calls Play Integrity API to generate an integrity token using the nonce.",
         "Integrity token proves: (1) genuine Play-protected device, (2) app integrity, (3) account binding.",
         "On Android, the nonce is surfaced in requestDetails.nonce of the integrity verdict.",
-        "StrongBox then signs a jkt-jwt: header.kid = StrongBox thumbprint, payload.cnf.jwk = ephemeral key.",
+        "StrongBox then signs a jkt-jwt: header.jwk = the StrongBox public key, iss = its thumbprint URI, payload.cnf.jwk = ephemeral key.",
         "The jkt-jwt chains: StrongBox key → authorizes → ephemeral HTTP signing key."
       ]
     },
@@ -264,7 +270,7 @@
       "request_headers": {
         "Content-Type": "application/json",
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000100;keyid=\"android-signing-key-1\"",
-        "Signature-Key": "sig=jkt-jwt;jwt=\"eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpqa3Q6c2hhLTI1Njo4UWZLakw5bU4ycFQ1clUzdlc3eFkxekI0Y0Q2ZUY4Z0gwaUoya0w0bU4iLCJ0eXAiOiJqa3Qrand0In0...\"",
+        "Signature-Key": "sig=jkt-jwt;jwt=\"eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IjJ4TFlDZU9xSC1wcUYySlBXZ1EyUWRFbkNuQVN1TFYwR1F5aU9jU3VPdVUiLCJ5IjoiTjBjWkZfU3daRnNaSjA4YlJtaDZkUVZrbkJDaGVEaXRIMFBmWnY3bURmVSIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OlQ4ZVdFb3h4ZFhEUzJOanB1OFFMcE5ZTjV6TnVKQjgtUWx1eGdHTFo5YW8iLCJpYXQiOjE3MDAwMDAxMDAsImV4cCI6MTcwMDAwMDQwMCwianRpIjoiamt0LTdjMWU5YTQwLWFuZHJvaWQiLCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiWVc1a2NtOXBaRjlsY0dobGJXVnlZV3hmYzJsbmJtbHVaMTlyWlhrIiwia2lkIjoiYW5kcm9pZC1zaWduaW5nLWtleS0xIiwiYWxnIjoiRWQyNTUxOSJ9fX0.1Thl1ZalkYqklQSsv-iiIhCyjsBQDl2IBfDn3A65bqZRaefFDr3d9oFRSsiS0LY8LqKO8I6ihHYc1TLmqSOKhA\"",
         "Signature": "sig=:YW5kcm9pZF9lcGhlbWVyYWxfc2lnbmF0dXJlX292ZXJfYm9vdHN0cmFw:",
         "Content-Digest": "sha-256=:uffdFYWpGiTP2KqlHPsAYTKkvGGhX6gvp0A2YX+/XA4=:"
       },
@@ -317,7 +323,7 @@
         "scheme": "jkt-jwt",
         "signature_base": "\"@method\": POST\n\"@authority\": agent.example\n\"@path\": /bootstrap\n\"content-digest\": sha-256=:uffdFYWpGiTP2KqlHPsAYTKkvGGhX6gvp0A2YX+/XA4=:\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000100;keyid=\"android-signing-key-1\"",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000100;keyid=\"android-signing-key-1\"",
-        "signature_key": "sig=jkt-jwt;jwt=\"<jkt-jwt-token>\"",
+        "signature_key": "sig=jkt-jwt;jwt=\"eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IjJ4TFlDZU9xSC1wcUYySlBXZ1EyUWRFbkNuQVN1TFYwR1F5aU9jU3VPdVUiLCJ5IjoiTjBjWkZfU3daRnNaSjA4YlJtaDZkUVZrbkJDaGVEaXRIMFBmWnY3bURmVSIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OlQ4ZVdFb3h4ZFhEUzJOanB1OFFMcE5ZTjV6TnVKQjgtUWx1eGdHTFo5YW8iLCJpYXQiOjE3MDAwMDAxMDAsImV4cCI6MTcwMDAwMDQwMCwianRpIjoiamt0LTdjMWU5YTQwLWFuZHJvaWQiLCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiWVc1a2NtOXBaRjlsY0dobGJXVnlZV3hmYzJsbmJtbHVaMTlyWlhrIiwia2lkIjoiYW5kcm9pZC1zaWduaW5nLWtleS0xIiwiYWxnIjoiRWQyNTUxOSJ9fX0.1Thl1ZalkYqklQSsv-iiIhCyjsBQDl2IBfDn3A65bqZRaefFDr3d9oFRSsiS0LY8LqKO8I6ihHYc1TLmqSOKhA\"",
         "covered_components": [
           "@method",
           "@authority",
@@ -326,7 +332,7 @@
         ]
       },
       "annotations": [
-        "Mobile clients use jkt-jwt scheme — the jkt-jwt header references the StrongBox key, cnf.jwk is the ephemeral key.",
+        "Mobile clients use jkt-jwt scheme — the jkt-jwt header carries the StrongBox key as jwk, cnf.jwk is the ephemeral key.",
         "The ephemeral key signs the HTTP message; the jkt-jwt proves the StrongBox authorized it.",
         "Body contains both the bootstrap_token (from PS) and the Play Integrity attestation.",
         "Agent provider verifies: (1) HTTP sig, (2) jkt-jwt StrongBox signature, (3) bootstrap_token via PS JWKS, (4) Play Integrity token against Google's verification API + nonce.",
@@ -374,7 +380,7 @@
         "message": "Bootstrap successful",
         "agent_id": "aauth:local@agent.example",
         "ps_url": "https://ps.example",
-        "device_credential": "urn:openid:sk:jkt:sha-256:8QfKjL9mN2pT5rU3vW7xY1zB4cD6eF8gH0iJ2kL4mN"
+        "device_credential": "urn:openid:sk:jkt:sha-256:T8eWEoxxdXDS2Njpu8QLpNYN5zNuJB8-QluxgGLZ9ao"
       },
       "tokens": [],
       "annotations": [

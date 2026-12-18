@@ -1,70 +1,73 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle, XCircle } from "lucide-react";
 
+// Keying Material, AAuth Protocol 1.0: agents MUST use the jwt scheme. Which token they present
+// depends on what the recipient needs to know; all three carry the same key in cnf. Servers
+// signing their own requests use jwks_uri.
 const MODES = [
   {
-    id: "anonymous",
-    label: "Anonymous",
-    sublabel: "No signature",
-    color: "text-zinc-400",
-    border: "border-zinc-700",
-    href: null,
-    sigKeyHeader: "(none — no Signature-Key header)",
-    sigKeyHighlight: "text-zinc-500",
-    trustLevel: "None",
-    resourceLearns: "Nothing",
-    useCase: "Public endpoints, no access control needed",
-    features: { proofOfKey: false, agentId: false, replayProtect: false, jwks: false },
-  },
-  {
-    id: "hwk",
-    label: "Pseudonymous",
-    sublabel: "sig=hwk",
+    id: "agent-token",
+    label: "Agent Token",
+    sublabel: "sig=jwt · aa-agent+jwt",
     color: "text-blue-600 dark:text-blue-400",
     border: "border-blue-500/40",
-    href: "/signing/pseudonymous",
-    sigKeyHeader: 'sig=hwk;jwk={"kty":"OKP","crv":"Ed25519","x":"<pub>","kid":"k1"}',
-    sigKeyHighlight: "text-blue-700 dark:text-blue-300",
-    trustLevel: "Key possession",
-    resourceLearns: "A specific key signed this — identity unknown",
-    useCase: "Anonymous but accountable access, rate-limiting by key",
-    features: { proofOfKey: true, agentId: false, replayProtect: false, jwks: false },
-  },
-  {
-    id: "jwks_uri",
-    label: "Agent Identity",
-    sublabel: "sig=jwks_uri",
-    color: "text-green-600 dark:text-green-400",
-    border: "border-green-500/40",
     href: "/signing/identity",
-    sigKeyHeader: 'sig=jwks_uri;id="http://agent:8001";kid="key-1"',
-    sigKeyHighlight: "text-green-700 dark:text-green-300",
-    trustLevel: "Cryptographic identity",
-    resourceLearns: "Full agent identifier + verifiable public key (via JWKS)",
-    useCase: "Access control by agent identity, replacing API keys",
-    features: { proofOfKey: true, agentId: true, replayProtect: false, jwks: true },
+    sigKeyHeader: 'sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoi…dHlwIjoiYWEtYWdlbnQrand0In0…"',
+    sigKeyHighlight: "text-blue-700 dark:text-blue-300",
+    presentedTo: "The PS and the AP always; a resource for agent identity and resource-managed access",
+    resourceLearns: "Which agent: sub names it",
+    useCase: "Identity-based access in place of API keys, every request to the PS, and the first request to a resource",
+    features: { proofOfKey: true, agentId: true, person: false, authz: false },
   },
   {
-    id: "jwt",
-    label: "Agent Token",
-    sublabel: "sig=jwt",
+    id: "person-token",
+    label: "Person Token",
+    sublabel: "sig=jwt · aa-person+jwt",
     color: "text-purple-600 dark:text-purple-400",
     border: "border-purple-500/40",
-    href: "/access/federated",
-    sigKeyHeader: 'sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiYWEtYWdlbnQrand0In0…"',
+    href: "/access/person-identity",
+    sigKeyHeader: 'sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoi…dHlwIjoiYWEtcGVyc29uK2p3dCJ9…"',
     sigKeyHighlight: "text-purple-700 dark:text-purple-300",
-    trustLevel: "Signed identity + Person Server",
-    resourceLearns: "Agent identity, PS URL, bound signing key, delegation chain",
-    useCase: "Full PS-AS authorization flows, mission context",
-    features: { proofOfKey: true, agentId: true, replayProtect: true, jwks: true },
+    presentedTo: "A resource, at its authorization endpoint or where it needs the person's identity",
+    resourceLearns: "Which person: iss (the PS) and sub",
+    useCase: "Asking a resource for a resource token, and person-identity access",
+    features: { proofOfKey: true, agentId: false, person: true, authz: false },
+  },
+  {
+    id: "auth-token",
+    label: "Auth Token",
+    sublabel: "sig=jwt · aa-auth+jwt",
+    color: "text-green-600 dark:text-green-400",
+    border: "border-green-500/40",
+    href: "/access/federated",
+    sigKeyHeader: 'sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoi…dHlwIjoiYWEtYXV0aCtqd3QifQ…"',
+    sigKeyHighlight: "text-green-700 dark:text-green-300",
+    presentedTo: "A resource, once it has authorized the agent",
+    resourceLearns: "What is authorized: scope, the person as (ps, sub), and mission_s256 if any",
+    useCase: "Every call the resource authorizes on a grant",
+    features: { proofOfKey: true, agentId: false, person: true, authz: true },
+  },
+  {
+    id: "server",
+    label: "Server",
+    sublabel: "sig=jwks_uri",
+    color: "text-orange-600 dark:text-orange-400",
+    border: "border-orange-500/40",
+    href: "/access/federated",
+    sigKeyHeader: 'sig=jwks_uri;id="https://ps.example";dwk="aauth-person.json";kid="ps-key-1"',
+    sigKeyHighlight: "text-orange-700 dark:text-orange-300",
+    presentedTo: "A PS, AS, AP or resource making a request in its own right: PS-to-AS token requests, revocations, polls of their pending URLs",
+    resourceLearns: "Which server: id is its issuer, and the key comes from its metadata's jwks_uri",
+    useCase: "Server-to-server requests. Never used by an agent",
+    features: { proofOfKey: true, agentId: false, person: false, authz: false },
   },
 ];
 
 const FEATURES: { key: keyof typeof MODES[0]["features"]; label: string }[] = [
   { key: "proofOfKey", label: "Proof of key possession" },
-  { key: "agentId", label: "Agent identifier disclosed to resource" },
-  { key: "replayProtect", label: "Replay protection (jti claim)" },
-  { key: "jwks", label: "Remote key discovery (JWKS)" },
+  { key: "agentId", label: "Agent identifier disclosed to the recipient" },
+  { key: "person", label: "Identifies the person" },
+  { key: "authz", label: "Carries an authorization grant" },
 ];
 
 export default function SigningComparePage() {
@@ -72,11 +75,18 @@ export default function SigningComparePage() {
     <div className="mx-auto max-w-6xl px-6 py-10 space-y-10">
       <div className="space-y-2">
         <p className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Message Signing</p>
-        <h1 className="text-3xl font-bold">Signing Mode Comparison</h1>
+        <h1 className="text-3xl font-bold">What an Agent Presents</h1>
         <p className="text-muted-foreground max-w-2xl">
-          All AAuth signing modes use HTTP Message Signatures (RFC 9421). The difference is what appears
-          in the <code className="text-[11px] bg-muted rounded px-1">Signature-Key</code> header —
-          and what the resource learns about who made the request.
+          Every AAuth request is signed with HTTP Message Signatures (RFC 9421), and an agent always
+          uses the <code className="text-[11px] bg-muted rounded px-1">jwt</code> scheme. What
+          changes is the token it presents in{" "}
+          <code className="text-[11px] bg-muted rounded px-1">Signature-Key</code>, which depends on
+          what the recipient needs to know. All three carry the same key in{" "}
+          <code className="text-[11px] bg-muted rounded px-1">cnf</code>, so the signature is
+          verified the same way. Servers signing their own requests use{" "}
+          <code className="text-[11px] bg-muted rounded px-1">jwks_uri</code>. AAuth does not use{" "}
+          <code className="text-[11px] bg-muted rounded px-1">hwk</code>; see{" "}
+          <Link href="/signing/pseudonymous" className="underline underline-offset-2">Scheme Rejection</Link>.
         </p>
       </div>
 
@@ -95,13 +105,9 @@ export default function SigningComparePage() {
                   {m.sigKeyHeader}
                 </p>
               </div>
-              {m.href ? (
-                <Link href={m.href} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                  Live demo <ArrowRight className="h-3 w-3" />
-                </Link>
-              ) : (
-                <span className="text-xs text-zinc-600">No demo</span>
-              )}
+              <Link href={m.href} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                Live demo <ArrowRight className="h-3 w-3" />
+              </Link>
             </div>
           ))}
         </div>
@@ -138,13 +144,13 @@ export default function SigningComparePage() {
                 </tr>
               ))}
               <tr className="border-b border-border bg-muted/5">
-                <td className="px-5 py-3 text-xs text-muted-foreground">Trust level</td>
+                <td className="px-5 py-3 text-xs text-muted-foreground">Presented to</td>
                 {MODES.map((m) => (
-                  <td key={m.id} className="px-4 py-3 text-center text-xs text-muted-foreground">{m.trustLevel}</td>
+                  <td key={m.id} className="px-4 py-3 text-center text-[11px] text-muted-foreground leading-snug">{m.presentedTo}</td>
                 ))}
               </tr>
               <tr>
-                <td className="px-5 py-3 text-xs text-muted-foreground">Resource learns</td>
+                <td className="px-5 py-3 text-xs text-muted-foreground">Recipient learns</td>
                 {MODES.map((m) => (
                   <td key={m.id} className="px-4 py-3 text-center text-[11px] text-muted-foreground leading-snug">{m.resourceLearns}</td>
                 ))}
@@ -169,15 +175,15 @@ export default function SigningComparePage() {
 
       {/* Anatomy */}
       <section className="rounded-xl border border-border bg-card p-6 space-y-4">
-        <h2 className="text-sm font-semibold">Anatomy of an HTTP Message Signature (all modes)</h2>
+        <h2 className="text-sm font-semibold">Anatomy of an HTTP Message Signature (every request)</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
               step: "1. Build signature base",
-              code: `"@method": GET\n"@authority": resource:8002\n"@path": /data\n"signature-key": sig=hwk;…\n"@signature-params": (…);created=1700000000`,
+              code: `"@method": GET\n"@authority": api.example\n"@path": /data\n"signature-key": sig=jwt;jwt="eyJ…"\n"@signature-params": (…);created=1700000000`,
             },
             {
-              step: "2. Sign with Ed25519 private key",
+              step: "2. Sign with the key in cnf.jwk; its alg decides the algorithm",
               code: `Signature-Input: sig=\n  ("@method" "@authority"\n   "@path" "signature-key")\n  ;created=1700000000`,
             },
             {
