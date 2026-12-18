@@ -139,8 +139,9 @@ export function SequenceDiagram({
           const retFromX = toX + dir * -14;
           const retEndX = fromX + dir * 14;
 
-          // Show the dashed return arrow for non-is_response steps that have happened
-          const showReturn = !isResponse && !isFuture;
+          // Show the dashed return arrow for steps that have happened, unless the
+          // response arrives later as its own is_response step.
+          const showReturn = !isResponse && !step.response_later && !isFuture;
 
           return (
             <g

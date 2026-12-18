@@ -75,7 +75,7 @@
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000000;keyid=\"ios-signing-key-1\"",
         "Signature-Key": "sig=hwk;kty=\"OKP\";crv=\"Ed25519\";x=\"aW9zX2VwaGVtZXJhbF9zaWduaW5nX2tleV9wdWJsaWM\"",
         "Signature": "sig=:aW9zX2FnZW50X3NpZ25hdHVyZV9vdmVyX3BzX2Jvb3RzdHJhcA==:",
-        "Content-Digest": "sha-256=:YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY="
+        "Content-Digest": "sha-256=:2OzGkG4JRc9NOyV8v2fcf3YuvCsCPsIDR+QHhSJzawo=:"
       },
       "request_body": {
         "agent_provider": "https://agent.example"
@@ -167,7 +167,7 @@
             "iat": 1700000000,
             "exp": 1700000300
           },
-          "signature_b64": "cHNfc2lnbmF0dXJlX2lvcw"
+          "signature_b64": "UPFlr2-27zA1Qc6xT7oln0-3cnVuVuQB3XUUc-W_in3ByfkwuW6YRFAEWFGgMrDBhFIZVYzua5KwDckJKHqZBw"
         }
       ],
       "annotations": [
@@ -245,7 +245,7 @@
               }
             }
           },
-          "signature_b64": "ZW5jbGF2ZV9zaWduYXR1cmVfYXBwX2F0dGVzdA"
+          "signature_b64": "omzvJTnOWT12gL1Icp8jSmQgQKOe2ZTUGuiYnjg4NoxfWn0PGZSppuf_Tjhlk-ZWwVwSVSq-xRZPan9aLCAy2g"
         }
       ],
       "annotations": [
@@ -268,7 +268,7 @@
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000100;keyid=\"ios-signing-key-1\"",
         "Signature-Key": "sig=jkt-jwt;jwt=\"eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpqa3Q6c2hhLTI1NjpOemJMc1hoOHVEQ2NkLTZNTndYRjRXXzdub1dYRlpBZkhreHpzUkdDOVhzIiwidHlwIjoiamt0K2p3dCJ9...\"",
         "Signature": "sig=:aW9zX2VwaGVtZXJhbF9zaWduYXR1cmVfb3Zlcl9ib290c3RyYXA=:",
-        "Content-Digest": "sha-256=:YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY="
+        "Content-Digest": "sha-256=:izKQ8mRjtLRHZJVKUGVqfAoFDv/4eT0Tglfj9plWL8o=:"
       },
       "request_body": {
         "bootstrap_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoicHMta2V5LTEiLCJ0eXAiOiJhYS1ib290c3RyYXArand0In0...",
@@ -314,12 +314,12 @@
             "iat": 1700000100,
             "exp": 1700086500
           },
-          "signature_b64": "YWdlbnRfc2VydmVyX3NpZ25hdHVyZV9pb3M"
+          "signature_b64": "3ukEk_EPH2FlG5sbsH8mQ4DCfHMbV6d7K_1I02aO8Che53udLl1VpjVNEXfvWjIwkpOJZ2UkLUr7vBqKbDSFCQ"
         }
       ],
       "signature": {
         "scheme": "jkt-jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": agent.example\n\"@path\": /bootstrap\n\"content-digest\": sha-256=:YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY=\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000100;keyid=\"ios-signing-key-1\"",
+        "signature_base": "\"@method\": POST\n\"@authority\": agent.example\n\"@path\": /bootstrap\n\"content-digest\": sha-256=:izKQ8mRjtLRHZJVKUGVqfAoFDv/4eT0Tglfj9plWL8o=:\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000100;keyid=\"ios-signing-key-1\"",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000100;keyid=\"ios-signing-key-1\"",
         "signature_key": "sig=jkt-jwt;jwt=\"<jkt-jwt-token>\"",
         "covered_components": [

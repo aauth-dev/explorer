@@ -56,6 +56,7 @@ export interface ProtocolStep {
   r3_document?: R3Document;
   annotations: string[];               // explanatory notes / spec references
   is_response?: boolean;               // true for response arrows
+  response_later?: boolean;            // the response is drawn by a later is_response step
 }
 
 export interface TokenFlowEvent {
