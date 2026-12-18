@@ -66,7 +66,8 @@
         "Content-Type": "application/json"
       },
       "response_body": {
-        "person_server": "https://ps.example",
+        "issuer": "https://ps.example",
+        "jwks_uri": "https://ps.example/.well-known/jwks.json",
         "auth_token_endpoint": "https://ps.example/auth-token",
         "person_token_endpoint": "https://ps.example/person",
         "mission_endpoint": "https://ps.example/mission",
@@ -74,14 +75,14 @@
         "interaction_endpoint": "https://ps.example/interaction",
         "audit_endpoint": "https://ps.example/audit",
         "permission_endpoint": "https://ps.example/permission",
-        "jwks_uri": "https://ps.example/jwks.json"
+        "revocation_endpoint": "https://ps.example/revoke"
       },
       "tokens": [],
       "signature": null,
       "annotations": [
         "The agent fetches PS well-known metadata to discover the endpoints it needs.",
         "mission_endpoint is where the agent proposes missions, and where it later POSTs updates and its completion proposal at {mission_endpoint}/{mission_s256}.",
-        "person_token_endpoint is REQUIRED: every PS MUST publish one and MUST issue person tokens from it.",
+        "issuer, jwks_uri, auth_token_endpoint and person_token_endpoint are the four REQUIRED fields and the whole of a conformant PS. The mission, permission, audit and interaction endpoints are OPTIONAL: they add missions and governance, not conformance.",
         "mission_control_endpoint is the control plane — where parties other than the owning agent read and manage missions. Its operations are left to a companion specification."
       ],
       "is_response": false
@@ -177,7 +178,7 @@
         "description is Markdown. tools and resources are OPTIONAL.",
         "resources names the resources the agent expects to use. The PS presents them to the person alongside the description and issues a person token for each it approves — the list is not a limit on the mission.",
         "The PS cannot approve without the person, so it returns 202 Accepted with a pending URL and an interaction URL.",
-        "AAuth-Capabilities is not used on PS endpoints; the agent passes capabilities in the request body instead."
+        "AAuth-Capabilities is not used on PS endpoints. The PS reaches the person through its own channels; the url and code also let the agent send the person there itself."
       ],
       "is_response": false
     },
@@ -196,6 +197,7 @@
       "request_body": null,
       "response_status": 202,
       "response_headers": {
+        "Location": "https://ps.example/pending/m3f7a1b2",
         "Retry-After": "2",
         "Cache-Control": "no-store"
       },
@@ -206,7 +208,7 @@
       "signature": null,
       "annotations": [
         "Agent polls the pending URL from the Location header.",
-        "PS returns 202 — the user has not yet reviewed or approved the mission.",
+        "The PS returns 202 again, with Location, Retry-After and Cache-Control: no-store. A 202 without Location would not be a pending response: it would end polling.",
         "Agent waits Retry-After seconds before polling again."
       ],
       "is_response": false
@@ -234,7 +236,8 @@
         "PS displays the mission description and full tool list for review.",
         "User reads what the agent intends to do and which tools it will use.",
         "User clicks Approve — PS marks the mission as approved.",
-        "Per Mission Approval the PS or user MAY refine the description/tools here before approval — the approved blob can differ from the proposal."
+        "Per Mission Approval the PS or user MAY refine the description/tools here before approval — the approved blob can differ from the proposal.",
+        "Had the person denied, the next poll would answer 403 denied (RFC 9457 problem details), and no mission would exist."
       ],
       "is_response": false
     },
