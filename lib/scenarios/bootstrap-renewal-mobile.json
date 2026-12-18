@@ -1,8 +1,8 @@
 {
   "id": "bootstrap-renewal-mobile",
-  "title": "Token Renewal — Mobile (jkt-jwt)",
-  "description": "After an agent token expires, the mobile agent renews without re-involving the PS. The durable enclave key (Secure Enclave on iOS, StrongBox on Android) signs a jkt-jwt that chains to a newly generated ephemeral key. The agent provider verifies the enclave signature, looks up the existing binding by key thumbprint, and issues a fresh agent token — no browser, no PS redirect.",
-  "spec_section": "§ Renewal / Mobile",
+  "title": "Token Refresh — Mobile (two-key, jkt-jwt)",
+  "description": "Refreshing an agent token on a mobile device, following the two-key pattern of AAuth Bootstrap. The durable key in the Secure Enclave or StrongBox never signs AAuth requests; it signs only a short naming JWT that delegates to a freshly generated ephemeral key. The ephemeral key signs the refresh request and, once the agent provider issues a new agent token bound to it, every request after. The PS is not involved: the agent identifier does not change.",
+  "spec_section": "Bootstrap § Two-Key Refresh / § Mobile Refresh Specifics",
   "category": "bootstrap",
   "participants": [
     {
@@ -21,7 +21,7 @@
       "step": 1,
       "from": "agent",
       "to": "agent",
-      "label": "Generate new ephemeral key",
+      "label": "Generate a fresh ephemeral key",
       "method": "LOCAL",
       "url": "KeyPairGenerator / SecKeyCreateRandomKey",
       "request_headers": {},
@@ -31,112 +31,130 @@
         "new_ephemeral_key": {
           "kty": "OKP",
           "crv": "Ed25519",
-          "x": "bmV3X2VwaGVtZXJhbF9rZXlfcHVibGljX2hlcmU",
-          "kid": "agent-key-2",
+          "x": "DHr9BGD5W_xslsUh9IglpyHDmytvHbD2lwh8N464q6U",
           "alg": "Ed25519"
         }
       },
       "tokens": [],
       "annotations": [
-        "Agent generates a fresh Ed25519 signing key pair in memory.",
-        "This new ephemeral key will replace the one bound in the expiring agent token.",
-        "The old ephemeral key is kept alive only until the new agent token is received."
+        "With fewer than five minutes left on its agent token, the agent generates a fresh Ed25519 key pair in software.",
+        "This ephemeral key will sign HTTP requests for the next agent token's lifetime, then be discarded at the following refresh.",
+        "The durable key stays in the enclave. It signs nothing but the naming JWT at refresh, so any per-operation cost, such as a biometric prompt, is paid once per agent-token lifetime."
       ]
     },
     {
       "step": 2,
       "from": "agent",
       "to": "agent",
-      "label": "Enclave signs jkt-jwt binding new key",
+      "label": "Durable enclave key signs the naming JWT",
       "method": "LOCAL",
       "url": "SecKeyCreateSignature / KeyStore.sign()",
       "request_headers": {},
       "response_status": 200,
       "response_headers": {},
       "response_body": {
-        "jkt_jwt": {
-          "header": {
-            "alg": "ES256",
-            "kid": "urn:openid:sk:jkt:sha-256:abc123enclavethumbprint",
-            "typ": "jkt+jwt"
-          },
-          "payload": {
-            "iss": "https://agent.example",
-            "iat": 1700086400,
-            "exp": 1700090000,
-            "cnf": {
-              "jwk": {
-                "kty": "OKP",
-                "crv": "Ed25519",
-                "x": "bmV3X2VwaGVtZXJhbF9rZXlfcHVibGljX2hlcmU",
-                "kid": "agent-key-2",
-                "alg": "Ed25519"
-              }
-            }
-          },
-          "signature_b64": "ZW5jbGF2ZV9zaWduYXR1cmVfb3Zlcl9uZXdfZXBoZW1lcmFsX2tleQ"
-        }
+        "jkt_jwt": "eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlJyY2hPMC1jSXBvcGdYQzVhekdjb3d4NndPdzRiV2wyRFJacGlHcWRZNEUiLCJ5IjoibVQ4SjRDZXQ1WTFJTjN4SWt2TWlFaFFmLUtmS2NEaEs2MGQ1VmdGSDBfayIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OjlEckNSN243MFp5aW5KSXp5RmxVTnIxdWlnWEJoMXVrOTBlSWV6eEFXVkkiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA4NjcwMCwianRpIjoiamt0LWE5MmM0ZTA3LXJlZnJlc2giLCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiREhyOUJHRDVXX3hzbHNVaDlJZ2xweUhEbXl0dkhiRDJsd2g4TjQ2NHE2VSIsImFsZyI6IkVkMjU1MTkifX19.XzkKEMxqbRo_Ug6JAEelYernmGJtyepnycPL_b3OZ65wY59mKNZry1gxRs6TY8hlo6F3yBeCXVaTCRvp1mnU3A"
       },
       "tokens": [
         {
-          "name": "jkt-jwt",
-          "typ": "jkt+jwt",
-          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpvcGVuaWQ6c2s6amt0OnNoYS0yNTY6YWJjMTIzZW5jbGF2ZXRodW1icHJpbnQiLCJ0eXAiOiJqa3Qrand0In0.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA5MDAwMCwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdFpYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIiwiYWxnIjoiRWQyNTUxOSJ9fX0.h5mhgSrCqwQjR-4DaYVffE2_atunI6h6nJz-Jk3vAZqI3ATA-QGgr_5UpwyTuIy1huYVAo7rHE9_uPhSgM81WQ",
+          "name": "Naming JWT (jkt-jwt)",
+          "typ": "jkt-s256+jwt",
+          "raw": "eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlJyY2hPMC1jSXBvcGdYQzVhekdjb3d4NndPdzRiV2wyRFJacGlHcWRZNEUiLCJ5IjoibVQ4SjRDZXQ1WTFJTjN4SWt2TWlFaFFmLUtmS2NEaEs2MGQ1VmdGSDBfayIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OjlEckNSN243MFp5aW5KSXp5RmxVTnIxdWlnWEJoMXVrOTBlSWV6eEFXVkkiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA4NjcwMCwianRpIjoiamt0LWE5MmM0ZTA3LXJlZnJlc2giLCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiREhyOUJHRDVXX3hzbHNVaDlJZ2xweUhEbXl0dkhiRDJsd2g4TjQ2NHE2VSIsImFsZyI6IkVkMjU1MTkifX19.XzkKEMxqbRo_Ug6JAEelYernmGJtyepnycPL_b3OZ65wY59mKNZry1gxRs6TY8hlo6F3yBeCXVaTCRvp1mnU3A",
           "header": {
+            "typ": "jkt-s256+jwt",
             "alg": "ES256",
-            "kid": "urn:openid:sk:jkt:sha-256:abc123enclavethumbprint",
-            "typ": "jkt+jwt"
+            "jwk": {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "RrchO0-cIpopgXC5azGcowx6wOw4bWl2DRZpiGqdY4E",
+              "y": "mT8J4Cet5Y1IN3xIkvMiEhQf-KfKcDhK60d5VgFH0_k",
+              "alg": "ES256"
+            }
           },
           "payload": {
-            "iss": "https://agent.example",
+            "iss": "urn:openid:sk:jkt:sha-256:9DrCR7n70ZyinJIzyFlUNr1uigXBh1uk90eIezxAWVI",
             "iat": 1700086400,
-            "exp": 1700090000,
+            "exp": 1700086700,
+            "jti": "jkt-a92c4e07-refresh",
             "cnf": {
               "jwk": {
                 "kty": "OKP",
                 "crv": "Ed25519",
-                "x": "bmV3X2VwaGVtZXJhbF9rZXlfcHVibGljX2hlcmU",
-                "kid": "agent-key-2",
+                "x": "DHr9BGD5W_xslsUh9IglpyHDmytvHbD2lwh8N464q6U",
                 "alg": "Ed25519"
               }
             }
           },
-          "signature_b64": "h5mhgSrCqwQjR-4DaYVffE2_atunI6h6nJz-Jk3vAZqI3ATA-QGgr_5UpwyTuIy1huYVAo7rHE9_uPhSgM81WQ"
+          "signature_b64": "XzkKEMxqbRo_Ug6JAEelYernmGJtyepnycPL_b3OZ65wY59mKNZry1gxRs6TY8hlo6F3yBeCXVaTCRvp1mnU3A"
         }
       ],
       "annotations": [
-        "The durable enclave key (enrolled at bootstrap) signs a jkt-jwt.",
-        "The jkt-jwt payload contains cnf.jwk — the new ephemeral public key.",
-        "kid in the header is the enclave key thumbprint: urn:openid:sk:jkt:sha-256:<thumbprint>.",
-        "This chaining proves: whoever holds the enclave key authorizes this new ephemeral key.",
-        "No user interaction is required — the enclave signs autonomously."
+        "The durable key signs a JWT naming the new ephemeral key in cnf.jwk. This is the naming JWT the jkt-jwt scheme carries.",
+        "Its header carries the durable public key as jwk and no kid; typ is jkt-s256+jwt.",
+        "iss is that key's JWK Thumbprint URI, urn:openid:sk:jkt:sha-256:<thumbprint>. The agent provider recorded the same thumbprint at enrollment, so it is the stable handle on this install.",
+        "jti lets the agent provider refuse a replayed naming JWT. A short exp bounds how long one is usable at all."
       ]
     },
     {
       "step": 3,
       "from": "agent",
       "to": "agent-provider",
-      "label": "POST refresh_endpoint (empty body, jkt-jwt sig)",
+      "label": "POST /refresh (sig=jkt-jwt, signed by the ephemeral key) → new agent token",
       "method": "POST",
       "url": "https://agent.example/refresh",
       "request_headers": {
-        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\");created=1700086400;keyid=\"agent-key-2\"",
-        "Signature-Key": "sig=jkt-jwt;jwt=\"eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpqa3Q6c2hhLTI1NjphYmMxMjMiLCJ0eXAiOiJqa3Qrand0In0.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA5MDAwMCwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdGVYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIn19fQ.ZW5jbGF2ZV9zaWduYXR1cmU\"",
+        "Host": "agent.example",
+        "Content-Type": "application/json",
+        "Content-Digest": "sha-256=:RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=:",
+        "Signature-Key": "sig=jkt-jwt;jwt=\"eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlJyY2hPMC1jSXBvcGdYQzVhekdjb3d4NndPdzRiV2wyRFJacGlHcWRZNEUiLCJ5IjoibVQ4SjRDZXQ1WTFJTjN4SWt2TWlFaFFmLUtmS2NEaEs2MGQ1VmdGSDBfayIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OjlEckNSN243MFp5aW5KSXp5RmxVTnIxdWlnWEJoMXVrOTBlSWV6eEFXVkkiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA4NjcwMCwianRpIjoiamt0LWE5MmM0ZTA3LXJlZnJlc2giLCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiREhyOUJHRDVXX3hzbHNVaDlJZ2xweUhEbXl0dkhiRDJsd2g4TjQ2NHE2VSIsImFsZyI6IkVkMjU1MTkifX19.XzkKEMxqbRo_Ug6JAEelYernmGJtyepnycPL_b3OZ65wY59mKNZry1gxRs6TY8hlo6F3yBeCXVaTCRvp1mnU3A\"",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700086400",
         "Signature": "sig=:bmV3X2VwaGVtZXJhbF9rZXlfc2lnbmF0dXJlX2hlcmU:"
       },
       "request_body": {},
       "response_status": 200,
       "response_headers": {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store"
       },
       "response_body": {
-        "agent_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQtc2VydmVyLWtleS0xIiwidHlwIjoiYWEtYWdlbnQrand0In0.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJzdWIiOiJhYXV0aDpsb2NhbEBhZ2VudC5leGFtcGxlIiwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJ1c2VyX3N1YiI6InVzZXJfc3ViXzEyMzQ1NiIsImp0aSI6InJlbmV3YWwtdG9rZW4tMjM0NTY3IiwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdGVYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIn19LCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDE3MjgwMH0.cmVuZXdhbF9hZ2VudF9zZXJ2ZXJfc2lnbmF0dXJlX2hlcmU"
+        "agent_token": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQtcHJvdmlkZXIta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6InJlbmV3YWwtdG9rZW4tMjM0NTY3IiwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6IkRIcjlCR0Q1V194c2xzVWg5SWdscHlIRG15dHZIYkQybHdoOE40NjRxNlUiLCJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTIifX0sInBzIjoiaHR0cHM6Ly9wcy5leGFtcGxlIiwiaWF0IjoxNzAwMDg2NDAwLCJleHAiOjE3MDAwOTAwMDB9.5yjSt-5s7jZa1AaLpA-KfNW-s1kVQGenhbE1SX1hjhPYOlHnvvxwaE8WxPclVPZmskpqvRMq8deG00_InvpHBg"
       },
       "tokens": [
         {
+          "name": "Naming JWT (jkt-jwt)",
+          "typ": "jkt-s256+jwt",
+          "raw": "eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlJyY2hPMC1jSXBvcGdYQzVhekdjb3d4NndPdzRiV2wyRFJacGlHcWRZNEUiLCJ5IjoibVQ4SjRDZXQ1WTFJTjN4SWt2TWlFaFFmLUtmS2NEaEs2MGQ1VmdGSDBfayIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OjlEckNSN243MFp5aW5KSXp5RmxVTnIxdWlnWEJoMXVrOTBlSWV6eEFXVkkiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA4NjcwMCwianRpIjoiamt0LWE5MmM0ZTA3LXJlZnJlc2giLCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiREhyOUJHRDVXX3hzbHNVaDlJZ2xweUhEbXl0dkhiRDJsd2g4TjQ2NHE2VSIsImFsZyI6IkVkMjU1MTkifX19.XzkKEMxqbRo_Ug6JAEelYernmGJtyepnycPL_b3OZ65wY59mKNZry1gxRs6TY8hlo6F3yBeCXVaTCRvp1mnU3A",
+          "header": {
+            "typ": "jkt-s256+jwt",
+            "alg": "ES256",
+            "jwk": {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "RrchO0-cIpopgXC5azGcowx6wOw4bWl2DRZpiGqdY4E",
+              "y": "mT8J4Cet5Y1IN3xIkvMiEhQf-KfKcDhK60d5VgFH0_k",
+              "alg": "ES256"
+            }
+          },
+          "payload": {
+            "iss": "urn:openid:sk:jkt:sha-256:9DrCR7n70ZyinJIzyFlUNr1uigXBh1uk90eIezxAWVI",
+            "iat": 1700086400,
+            "exp": 1700086700,
+            "jti": "jkt-a92c4e07-refresh",
+            "cnf": {
+              "jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "DHr9BGD5W_xslsUh9IglpyHDmytvHbD2lwh8N464q6U",
+                "alg": "Ed25519"
+              }
+            }
+          },
+          "signature_b64": "XzkKEMxqbRo_Ug6JAEelYernmGJtyepnycPL_b3OZ65wY59mKNZry1gxRs6TY8hlo6F3yBeCXVaTCRvp1mnU3A"
+        },
+        {
           "name": "Agent Token (renewed)",
           "typ": "aa-agent+jwt",
-          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQtcHJvdmlkZXIta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6InJlbmV3YWwtdG9rZW4tMjM0NTY3IiwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImJtVjNYMlZ3YUdWdFpYSmhiRjlyWlhsZmNIVmliR2xqWDJobGNtVSIsImtpZCI6ImFnZW50LWtleS0yIiwiYWxnIjoiRWQyNTUxOSJ9fSwicHMiOiJodHRwczovL3BzLmV4YW1wbGUiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDE3MjgwMH0.rsct1NvNGqfnvta52NadE-DrK8oiHu5_GtNzUGx9Li2QYSTdoca2sndUVmS9BTFITyD3BRkTWWyGJs2w6fefDw",
+          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQtcHJvdmlkZXIta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6InJlbmV3YWwtdG9rZW4tMjM0NTY3IiwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6IkRIcjlCR0Q1V194c2xzVWg5SWdscHlIRG15dHZIYkQybHdoOE40NjRxNlUiLCJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTIifX0sInBzIjoiaHR0cHM6Ly9wcy5leGFtcGxlIiwiaWF0IjoxNzAwMDg2NDAwLCJleHAiOjE3MDAwOTAwMDB9.5yjSt-5s7jZa1AaLpA-KfNW-s1kVQGenhbE1SX1hjhPYOlHnvvxwaE8WxPclVPZmskpqvRMq8deG00_InvpHBg",
           "header": {
             "alg": "Ed25519",
             "kid": "agent-provider-key-1",
@@ -151,37 +169,39 @@
               "jwk": {
                 "kty": "OKP",
                 "crv": "Ed25519",
-                "x": "bmV3X2VwaGVtZXJhbF9rZXlfcHVibGljX2hlcmU",
-                "kid": "agent-key-2",
-                "alg": "Ed25519"
+                "x": "DHr9BGD5W_xslsUh9IglpyHDmytvHbD2lwh8N464q6U",
+                "alg": "Ed25519",
+                "kid": "agent-key-2"
               }
             },
             "ps": "https://ps.example",
             "iat": 1700086400,
-            "exp": 1700172800
+            "exp": 1700090000
           },
-          "signature_b64": "rsct1NvNGqfnvta52NadE-DrK8oiHu5_GtNzUGx9Li2QYSTdoca2sndUVmS9BTFITyD3BRkTWWyGJs2w6fefDw"
+          "signature_b64": "5yjSt-5s7jZa1AaLpA-KfNW-s1kVQGenhbE1SX1hjhPYOlHnvvxwaE8WxPclVPZmskpqvRMq8deG00_InvpHBg"
         }
       ],
       "signature": {
         "scheme": "jkt-jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": agent.example\n\"@path\": /refresh\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\");created=1700086400;keyid=\"agent-key-2\"",
-        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\");created=1700086400;keyid=\"agent-key-2\"",
-        "signature_key": "sig=jkt-jwt;jwt=\"<jkt-jwt-token>\"",
+        "signature_base": "\"@method\": POST\n\"@authority\": agent.example\n\"@path\": /refresh\n\"content-type\": application/json\n\"content-digest\": sha-256=:RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=:\n\"signature-key\": sig=jkt-jwt;jwt=\"eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlJyY2hPMC1jSXBvcGdYQzVhekdjb3d4NndPdzRiV2wyRFJacGlHcWRZNEUiLCJ5IjoibVQ4SjRDZXQ1WTFJTjN4SWt2TWlFaFFmLUtmS2NEaEs2MGQ1VmdGSDBfayIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OjlEckNSN243MFp5aW5KSXp5RmxVTnIxdWlnWEJoMXVrOTBlSWV6eEFXVkkiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA4NjcwMCwianRpIjoiamt0LWE5MmM0ZTA3LXJlZnJlc2giLCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiREhyOUJHRDVXX3hzbHNVaDlJZ2xweUhEbXl0dkhiRDJsd2g4TjQ2NHE2VSIsImFsZyI6IkVkMjU1MTkifX19.XzkKEMxqbRo_Ug6JAEelYernmGJtyepnycPL_b3OZ65wY59mKNZry1gxRs6TY8hlo6F3yBeCXVaTCRvp1mnU3A\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700086400",
+        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700086400",
+        "signature_key": "sig=jkt-jwt;jwt=\"eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlJyY2hPMC1jSXBvcGdYQzVhekdjb3d4NndPdzRiV2wyRFJacGlHcWRZNEUiLCJ5IjoibVQ4SjRDZXQ1WTFJTjN4SWt2TWlFaFFmLUtmS2NEaEs2MGQ1VmdGSDBfayIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OjlEckNSN243MFp5aW5KSXp5RmxVTnIxdWlnWEJoMXVrOTBlSWV6eEFXVkkiLCJpYXQiOjE3MDAwODY0MDAsImV4cCI6MTcwMDA4NjcwMCwianRpIjoiamt0LWE5MmM0ZTA3LXJlZnJlc2giLCJjbmYiOnsiandrIjp7Imt0eSI6Ik9LUCIsImNydiI6IkVkMjU1MTkiLCJ4IjoiREhyOUJHRDVXX3hzbHNVaDlJZ2xweUhEbXl0dkhiRDJsd2g4TjQ2NHE2VSIsImFsZyI6IkVkMjU1MTkifX19.XzkKEMxqbRo_Ug6JAEelYernmGJtyepnycPL_b3OZ65wY59mKNZry1gxRs6TY8hlo6F3yBeCXVaTCRvp1mnU3A\"",
         "covered_components": [
           "@method",
           "@authority",
-          "@path"
+          "@path",
+          "content-type",
+          "content-digest",
+          "signature-key"
         ]
       },
       "annotations": [
-        "The new ephemeral key signs the HTTP message (standard RFC 9421 signature).",
-        "The Signature-Key header carries the jkt-jwt, linking the new ephemeral key back to the enclave.",
-        "Request body is EMPTY — the jkt-jwt signature is sufficient proof; no attestation ceremony needed.",
-        "Agent provider verifies: (1) HTTP sig with new ephemeral key, (2) jkt-jwt signed by enclave key, (3) cnf.jwk in jkt-jwt matches the signing key.",
-        "Agent provider derives enclave thumbprint from jkt-jwt header kid (urn:openid:sk:jkt:sha-256:...) and looks up the existing binding.",
-        "On success, agent provider issues a fresh aa-agent+jwt bound to the NEW ephemeral key.",
-        "The (ps_url, user_sub) → aauth:local@domain binding is unchanged — only the ephemeral key rotates."
+        "The ephemeral key signs the request under RFC 9421, and Signature-Key carries the naming JWT under sig=jkt-jwt.",
+        "A request with a body to an agent provider endpoint should cover content-type and content-digest, as the protocol requires at a PS or AS. A refresh body can carry attestation evidence; this one is empty.",
+        "The agent provider checks typ, computes the thumbprint of the header jwk and compares it to iss, verifies the JWT with that key, checks exp, then verifies the HTTP signature with cnf.jwk.",
+        "It looks up the enrollment by the durable key's thumbprint and applies its policy: device posture, attestation freshness, account status. A naming JWT whose jti it has already accepted is refused until its exp.",
+        "It returns a new agent token with the same sub and cnf.jwk set to the ephemeral key. The agent identifier is stable across refreshes; only a new durable key makes a new agent.",
+        "The agent then refreshes its person tokens and auth tokens, which can never outlive the agent token they were obtained with."
       ]
     }
   ]

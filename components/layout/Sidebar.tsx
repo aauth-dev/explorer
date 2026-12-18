@@ -58,7 +58,7 @@ const PROTOCOL_NAV: NavSection[] = [
     ],
   },
   {
-    title: "Missions — experimental",
+    title: "Missions — optional",
     icon: FileText,
     color: "text-purple-600 dark:text-purple-400",
     items: [
@@ -110,11 +110,11 @@ const SIGNING_NAV: NavSection[] = [
     icon: Radio,
     color: "text-blue-600 dark:text-blue-400",
     items: [
-      { label: "Pseudonymous (sig=hwk)", href: "/signing/pseudonymous" },
-      { label: "Hardware-backed (sig=jkt-jwt)", href: "/signing/hardware-backed" },
-      { label: "Agent Identity (sig=jwks_uri)", href: "/signing/identity" },
+      { label: "Agent Token Verification (sig=jwt)", href: "/signing/identity" },
       { label: "Agent Tokens (sig=jwt)", href: "/signing/agent-tokens" },
-      { label: "Compare Modes", href: "/signing/compare" },
+      { label: "Scheme Rejection (sig=hwk)", href: "/signing/pseudonymous" },
+      { label: "Hardware Keys (jkt-jwt, Bootstrap)", href: "/signing/hardware-backed" },
+      { label: "What an Agent Presents", href: "/signing/compare" },
     ],
   },
 ];
@@ -137,7 +137,7 @@ const BOOTSTRAP_NAV: NavSection[] = [
     icon: GitBranch,
     color: "text-violet-600 dark:text-violet-400",
     items: [
-      { label: "Mobile (jkt-jwt)", href: "/bootstrap/renewal-mobile" },
+      { label: "Mobile — two-key (jkt-jwt)", href: "/bootstrap/renewal-mobile" },
       { label: "Web App (WebAuthn)", href: "/bootstrap/renewal-web-app" },
     ],
   },

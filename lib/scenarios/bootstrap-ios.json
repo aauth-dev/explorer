@@ -41,9 +41,8 @@
         "enclave_key": {
           "kty": "EC",
           "crv": "P-256",
-          "x": "aW9zX2VuY2xhdmVfa2V5X3hfY29vcmRpbmF0ZQ",
-          "y": "aW9zX2VuY2xhdmVfa2V5X3lfY29vcmRpbmF0ZQ",
-          "kid": "urn:openid:sk:jkt:sha-256:NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs",
+          "x": "PQM_-KqfUHfiaJFAPUR1cB6ONq-X36aO4MlHussOJg4",
+          "y": "y5Xh5i-1jFud9bsFVTfCo0GxsqV2-4fIyDcFYwERPvg",
           "alg": "ES256"
         },
         "ephemeral_key": {
@@ -224,17 +223,24 @@
       "tokens": [
         {
           "name": "jkt-jwt",
-          "typ": "jkt+jwt",
-          "raw": "eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpvcGVuaWQ6c2s6amt0OnNoYS0yNTY6TnpiTHNYaDh1RENjZC02TU53WEY0V183bm9XWEZaQWZIa3hac1JHQzlYcyIsInR5cCI6ImprdCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJpYXQiOjE3MDAwMDAxMDAsImV4cCI6MTcwMDAwMDQwMCwiY25mIjp7Imp3ayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJFZDI1NTE5IiwieCI6ImFXOXpYMlZ3YUdWdFpYSmhiRjl6YVdkdWFXNW5YMnRsZVY5d2RXSnNhV00iLCJraWQiOiJpb3Mtc2lnbmluZy1rZXktMSIsImFsZyI6IkVkMjU1MTkifX19.omzvJTnOWT12gL1Icp8jSmQgQKOe2ZTUGuiYnjg4NoxfWn0PGZSppuf_Tjhlk-ZWwVwSVSq-xRZPan9aLCAy2g",
+          "typ": "jkt-s256+jwt",
+          "raw": "eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlBRTV8tS3FmVUhmaWFKRkFQVVIxY0I2T05xLVgzNmFPNE1sSHVzc09KZzQiLCJ5IjoieTVYaDVpLTFqRnVkOWJzRlZUZkNvMEd4c3FWMi00Zkl5RGNGWXdFUlB2ZyIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OmJYYnhETzRZU3pPZUNUZ1hNSUxCLWFWR1ZIaVdNZzMtMm1TMWdPTUp6OE0iLCJpYXQiOjE3MDAwMDAxMDAsImV4cCI6MTcwMDAwMDQwMCwianRpIjoiamt0LTNmOGIyZDYxLWlvcyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJhVzl6WDJWd2FHVnRaWEpoYkY5emFXZHVhVzVuWDJ0bGVWOXdkV0pzYVdNIiwia2lkIjoiaW9zLXNpZ25pbmcta2V5LTEiLCJhbGciOiJFZDI1NTE5In19fQ.GIMsP09YcQ3NeG9DZRW2Br4pdEndeKq2pDv9ev-AQqjt4piGogcOyjEEx1q3h3ZOtySamWGCF6IMr7VeA9HCNw",
           "header": {
+            "typ": "jkt-s256+jwt",
             "alg": "ES256",
-            "kid": "urn:openid:sk:jkt:sha-256:NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs",
-            "typ": "jkt+jwt"
+            "jwk": {
+              "kty": "EC",
+              "crv": "P-256",
+              "x": "PQM_-KqfUHfiaJFAPUR1cB6ONq-X36aO4MlHussOJg4",
+              "y": "y5Xh5i-1jFud9bsFVTfCo0GxsqV2-4fIyDcFYwERPvg",
+              "alg": "ES256"
+            }
           },
           "payload": {
-            "iss": "https://agent.example",
+            "iss": "urn:openid:sk:jkt:sha-256:bXbxDO4YSzOeCTgXMILB-aVGVHiWMg3-2mS1gOMJz8M",
             "iat": 1700000100,
             "exp": 1700000400,
+            "jti": "jkt-3f8b2d61-ios",
             "cnf": {
               "jwk": {
                 "kty": "OKP",
@@ -245,14 +251,14 @@
               }
             }
           },
-          "signature_b64": "omzvJTnOWT12gL1Icp8jSmQgQKOe2ZTUGuiYnjg4NoxfWn0PGZSppuf_Tjhlk-ZWwVwSVSq-xRZPan9aLCAy2g"
+          "signature_b64": "GIMsP09YcQ3NeG9DZRW2Br4pdEndeKq2pDv9ev-AQqjt4piGogcOyjEEx1q3h3ZOtySamWGCF6IMr7VeA9HCNw"
         }
       ],
       "annotations": [
         "Agent calls DCAppAttestService to generate an App Attest attestation using the nonce.",
         "Attestation proves: (1) genuine Apple device, (2) app identity, (3) key in Secure Enclave.",
         "On iOS, the nonce is bound by computing clientDataHash = SHA-256(nonce).",
-        "Enclave then signs a jkt-jwt: header.kid = enclave thumbprint, payload.cnf.jwk = ephemeral key.",
+        "Enclave then signs a jkt-jwt: header.jwk = the enclave public key, iss = its thumbprint URI, payload.cnf.jwk = ephemeral key.",
         "The jkt-jwt chains: enclave key → authorizes → ephemeral HTTP signing key."
       ]
     },
@@ -266,7 +272,7 @@
       "request_headers": {
         "Content-Type": "application/json",
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000100;keyid=\"ios-signing-key-1\"",
-        "Signature-Key": "sig=jkt-jwt;jwt=\"eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjpqa3Q6c2hhLTI1NjpOemJMc1hoOHVEQ2NkLTZNTndYRjRXXzdub1dYRlpBZkhreHpzUkdDOVhzIiwidHlwIjoiamt0K2p3dCJ9...\"",
+        "Signature-Key": "sig=jkt-jwt;jwt=\"eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlBRTV8tS3FmVUhmaWFKRkFQVVIxY0I2T05xLVgzNmFPNE1sSHVzc09KZzQiLCJ5IjoieTVYaDVpLTFqRnVkOWJzRlZUZkNvMEd4c3FWMi00Zkl5RGNGWXdFUlB2ZyIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OmJYYnhETzRZU3pPZUNUZ1hNSUxCLWFWR1ZIaVdNZzMtMm1TMWdPTUp6OE0iLCJpYXQiOjE3MDAwMDAxMDAsImV4cCI6MTcwMDAwMDQwMCwianRpIjoiamt0LTNmOGIyZDYxLWlvcyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJhVzl6WDJWd2FHVnRaWEpoYkY5emFXZHVhVzVuWDJ0bGVWOXdkV0pzYVdNIiwia2lkIjoiaW9zLXNpZ25pbmcta2V5LTEiLCJhbGciOiJFZDI1NTE5In19fQ.GIMsP09YcQ3NeG9DZRW2Br4pdEndeKq2pDv9ev-AQqjt4piGogcOyjEEx1q3h3ZOtySamWGCF6IMr7VeA9HCNw\"",
         "Signature": "sig=:aW9zX2VwaGVtZXJhbF9zaWduYXR1cmVfb3Zlcl9ib290c3RyYXA=:",
         "Content-Digest": "sha-256=:izKQ8mRjtLRHZJVKUGVqfAoFDv/4eT0Tglfj9plWL8o=:"
       },
@@ -321,7 +327,7 @@
         "scheme": "jkt-jwt",
         "signature_base": "\"@method\": POST\n\"@authority\": agent.example\n\"@path\": /bootstrap\n\"content-digest\": sha-256=:izKQ8mRjtLRHZJVKUGVqfAoFDv/4eT0Tglfj9plWL8o=:\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000100;keyid=\"ios-signing-key-1\"",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1700000100;keyid=\"ios-signing-key-1\"",
-        "signature_key": "sig=jkt-jwt;jwt=\"<jkt-jwt-token>\"",
+        "signature_key": "sig=jkt-jwt;jwt=\"eyJ0eXAiOiJqa3QtczI1Nitqd3QiLCJhbGciOiJFUzI1NiIsImp3ayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlBRTV8tS3FmVUhmaWFKRkFQVVIxY0I2T05xLVgzNmFPNE1sSHVzc09KZzQiLCJ5IjoieTVYaDVpLTFqRnVkOWJzRlZUZkNvMEd4c3FWMi00Zkl5RGNGWXdFUlB2ZyIsImFsZyI6IkVTMjU2In19.eyJpc3MiOiJ1cm46b3BlbmlkOnNrOmprdDpzaGEtMjU2OmJYYnhETzRZU3pPZUNUZ1hNSUxCLWFWR1ZIaVdNZzMtMm1TMWdPTUp6OE0iLCJpYXQiOjE3MDAwMDAxMDAsImV4cCI6MTcwMDAwMDQwMCwianRpIjoiamt0LTNmOGIyZDYxLWlvcyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJhVzl6WDJWd2FHVnRaWEpoYkY5emFXZHVhVzVuWDJ0bGVWOXdkV0pzYVdNIiwia2lkIjoiaW9zLXNpZ25pbmcta2V5LTEiLCJhbGciOiJFZDI1NTE5In19fQ.GIMsP09YcQ3NeG9DZRW2Br4pdEndeKq2pDv9ev-AQqjt4piGogcOyjEEx1q3h3ZOtySamWGCF6IMr7VeA9HCNw\"",
         "covered_components": [
           "@method",
           "@authority",
@@ -330,7 +336,7 @@
         ]
       },
       "annotations": [
-        "Mobile clients use jkt-jwt scheme — the jkt-jwt header references the enclave key, cnf.jwk is the ephemeral key.",
+        "Mobile clients use jkt-jwt scheme — the jkt-jwt header carries the enclave key as jwk, cnf.jwk is the ephemeral key.",
         "The ephemeral key signs the HTTP message; the jkt-jwt proves the enclave authorized it.",
         "Body contains both the bootstrap_token (from PS) and the App Attest attestation.",
         "Agent provider verifies: (1) HTTP sig, (2) jkt-jwt enclave signature, (3) bootstrap_token via PS JWKS, (4) App Attest attestation against Apple's certificate chain + nonce.",
@@ -378,7 +384,7 @@
         "message": "Bootstrap successful",
         "agent_id": "aauth:local@agent.example",
         "ps_url": "https://ps.example",
-        "device_credential": "urn:openid:sk:jkt:sha-256:NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
+        "device_credential": "urn:openid:sk:jkt:sha-256:bXbxDO4YSzOeCTgXMILB-aVGVHiWMg3-2mS1gOMJz8M"
       },
       "tokens": [],
       "annotations": [

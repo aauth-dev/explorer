@@ -1,85 +1,99 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Layers, CheckCircle, XCircle } from "lucide-react";
 
+// Keying Material, AAuth Protocol 1.0. Agents MUST use jwt and MUST NOT use jwks_uri or hwk.
+// Servers making requests in their own right use jwks_uri with dwk. jkt-jwt appears only in the
+// agent provider's key-refresh ceremony (Bootstrap); self-jwt only in AAuth Events.
 const SCHEMES = [
   {
-    id: "hwk",
-    name: "hwk",
-    fullName: "Header Web Key",
-    inAAuth: true,
-    tier: "Pseudonymous",
+    id: "jwt",
+    name: "jwt",
+    fullName: "JWT Confirmation Key",
+    tier: "Agents",
     tierColor: "text-blue-600 dark:text-blue-400",
     tierBorder: "border-blue-500/40",
     summary:
-      "Public key inline in the header. Self-contained verification — no fetches, no issuer, no identity.",
-    example:
-      'sig=hwk;kty="OKP";crv="Ed25519";x="JrQLj5P_89iXES9-vFgrIy29clF9CC_oPPsw3c5D0bs"',
+      "A signed JWT (with iss and dwk) carries the public key in its cnf claim. The verifier checks the JWT against its issuer's keys, then verifies the HTTP signature with the cnf key.",
+    example: 'sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…"',
     whenUsed:
-      "Agents with no identity infrastructure; rate-limiting by key; anonymous-but-accountable access.",
-    trust: "Key possession only — verifier learns a stable JWK Thumbprint, nothing more.",
-    href: "/signing/pseudonymous",
-  },
-  {
-    id: "jkt-jwt",
-    name: "jkt-jwt",
-    fullName: "JKT JWT Self-Issued Key Delegation",
-    inAAuth: true,
-    tier: "Pseudonymous",
-    tierColor: "text-blue-600 dark:text-blue-400",
-    tierBorder: "border-blue-500/40",
-    summary:
-      "A JWT signed by an enclave/hardware key delegates to a fast ephemeral signing key via the cnf claim. Identity is a JWK Thumbprint URN (TOFU).",
-    example: 'sig=jkt-jwt;jwt="eyJ0eXAiOiJqa3Qtc…"',
-    whenUsed:
-      "Agent-token renewal from a stable hardware key (SPEC §Agent Token Acquisition); mobile/IoT agents with secure enclaves.",
+      "Every agent request. The agent presents its agent token, a person token, or an auth token, depending on what the recipient needs to know. The JWT typ says which.",
     trust:
-      "Persistent pseudonymous identity tied to the enclave key; ephemeral key signs requests at line rate.",
-    href: "/signing/hardware-backed",
+      "Whatever the token asserts (which agent, which person, or what is authorized), vouched for by the token's issuer and bound to the signing key.",
+    href: "/signing/identity",
   },
   {
     id: "jwks_uri",
     name: "jwks_uri",
     fullName: "JWKS URI Discovery",
-    inAAuth: true,
-    tier: "Identity",
-    tierColor: "text-green-600 dark:text-green-400",
-    tierBorder: "border-green-500/40",
+    tier: "Servers",
+    tierColor: "text-orange-600 dark:text-orange-400",
+    tierBorder: "border-orange-500/40",
     summary:
-      "The Signature-Key references an HTTPS identifier. The verifier fetches {id}/.well-known/{dwk}, reads jwks_uri, resolves the kid.",
-    example:
-      'sig=jwks_uri;id="https://agent.example";dwk="aauth-agent.json";kid="key-1"',
+      "The Signature-Key names the signer's issuer. The verifier fetches {id}/.well-known/{dwk}, checks its issuer, reads jwks_uri and selects the key by kid.",
+    example: 'sig=jwks_uri;id="https://ps.example";dwk="aauth-person.json";kid="ps-key-1"',
     whenUsed:
-      "Raw agent identity — before an agent has an agent token. Also how AAuth tokens' issuers' keys are discovered.",
+      "A PS, AS, AP or resource making a request in its own right: a PS-to-AS token request, a revocation, or a poll of the pending URL either returns. id MUST be the server's issuer and dwk its metadata document name.",
     trust:
-      "Cryptographic identity bound to an HTTPS origin. Verifier learns the full agent identifier.",
-    href: "/signing/identity",
+      "The server's identity, bound to an HTTPS origin. Agents MUST NOT use this scheme.",
+    href: "/access/federated",
   },
   {
-    id: "jwt",
-    name: "jwt",
-    fullName: "JWT Confirmation Key",
-    inAAuth: true,
-    tier: "Identity",
-    tierColor: "text-green-600 dark:text-green-400",
-    tierBorder: "border-green-500/40",
+    id: "jkt-jwt",
+    name: "jkt-jwt",
+    fullName: "JKT JWT Self-Issued Key Delegation",
+    tier: "Bootstrap only",
+    tierColor: "text-purple-600 dark:text-purple-400",
+    tierBorder: "border-purple-500/40",
     summary:
-      "A signed JWT (with iss + dwk) carries the public key in its cnf claim. Verifier checks the JWT, then verifies the HTTP signature with the cnf key.",
-    example: 'sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiYWEtYWdlbnQrand0In0…"',
+      "A JWT signed by a hardware key, with that key in its header, delegates to a fast ephemeral key via cnf. Its iss is the hardware key's thumbprint URI, urn:openid:sk:jkt:sha-256:….",
+    example: 'sig=jkt-jwt;jwt="eyJhbGciOiJFUzI1NiIsInR5cCI6ImprdC1zMjU2K2p3dCIs…"',
     whenUsed:
-      "Agent tokens (aa-agent+jwt), resource tokens (aa-resource+jwt), and auth tokens (aa-auth+jwt) are all presented this way.",
+      "Only the agent provider's key-refresh ceremony in Bootstrap, where a device proves it still holds its enclave key to get a fresh agent token. Not used for AAuth resource, PS or AS requests.",
     trust:
-      "Identity + key binding vouched for by a signed issuer. The JWT typ identifies which AAuth token it is.",
-    href: "/signing/agent-tokens",
+      "A stable pseudonymous device identity: the same enclave key, trusted on first use.",
+    href: "/signing/hardware-backed",
   },
 ];
 
 const NOT_USED = [
   {
+    id: "hwk",
+    name: "hwk",
+    fullName: "Header Web Key",
+    reason:
+      "An inline public key with no issuer. AAuth does not use hwk: the agent token is the minimum AAuth credential. A resource that receives it answers unsupported_scheme with Accept-Signature-Scheme: jwt. Bootstrap mentions it only for an agent provider's own enrollment endpoint, which is not an AAuth request.",
+    href: "/signing/pseudonymous",
+  },
+  {
+    id: "self-jwt",
+    name: "self-jwt",
+    fullName: "Self-Issued JWT",
+    reason:
+      "The signer and the JWT issuer are the same party. Not used by the protocol itself; the AAuth Events companion specification defines it for the event tokens resources send.",
+    href: null,
+  },
+  {
+    id: "jwks",
+    name: "jwks",
+    fullName: "Direct JWKS",
+    reason: "A JWKS fetched straight from the signer's HTTPS URL. AAuth discovers server keys through metadata and dwk instead.",
+    href: null,
+  },
+  {
     id: "x509",
     name: "x509",
     fullName: "X.509 Certificate Chain",
     reason:
-      "AAuth relies on JWK-based discovery (dwk + jwks_uri) and doesn't depend on PKI. The scheme remains available in the draft for deployments that need it, but AAuth neither requires nor defines behavior around it.",
+      "AAuth relies on JWK-based discovery (dwk and jwks_uri) and doesn't depend on PKI.",
+    href: null,
+  },
+  {
+    id: "cached",
+    name: "cached",
+    fullName: "Cached Assertion",
+    reason:
+      "A reference to an assertion the verifier has already cached. Defined by OpenID Signature Keys; AAuth does not profile it.",
+    href: null,
   },
 ];
 
@@ -94,62 +108,54 @@ export default function SchemesPage() {
         </div>
         <h1 className="text-3xl font-bold tracking-tight">Signature-Key Schemes</h1>
         <p className="text-muted-foreground max-w-3xl leading-relaxed">
-          OpenID Signature Keys defines five schemes. AAuth profiles four of them, grouped into
-          two trust tiers. This page is the one-stop map of which scheme does what and where each
-          lives in the protocol.
+          OpenID Signature Keys defines eight schemes for conveying a signing key. AAuth uses two
+          of them, one for each kind of signer: agents use <code className="text-[11px] bg-muted rounded px-1">jwt</code>,
+          and servers use <code className="text-[11px] bg-muted rounded px-1">jwks_uri</code>.
+          A third, <code className="text-[11px] bg-muted rounded px-1">jkt-jwt</code>, appears only
+          in Bootstrap. This page maps which scheme does what and where each lives in the protocol.
         </p>
       </div>
 
-      {/* Tier overview */}
+      {/* Who signs how */}
       <section className="space-y-3">
         <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          Two tiers, four schemes
+          Who signs with which scheme
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-xl border border-blue-500/40 bg-blue-500/5 p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">Pseudonymous tier</p>
-              <code className="text-[10px] font-mono text-blue-700 dark:text-blue-300 bg-blue-500/10 rounded px-2 py-0.5">
-                sigkey=jkt
-              </code>
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Verifier learns a stable JWK Thumbprint — no identity. Useful for rate-limiting,
-              anonymous-but-accountable access, hardware-backed device identity.
-            </p>
-            <div className="flex flex-wrap gap-2">
+              <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">Agents</p>
               <code className="text-[11px] font-mono text-blue-700 dark:text-blue-300 bg-blue-500/10 rounded px-2 py-0.5">
-                sig=hwk
-              </code>
-              <code className="text-[11px] font-mono text-blue-700 dark:text-blue-300 bg-blue-500/10 rounded px-2 py-0.5">
-                sig=jkt-jwt
-              </code>
-            </div>
-          </div>
-          <div className="rounded-xl border border-green-500/40 bg-green-500/5 p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-green-700 dark:text-green-300">Identity tier</p>
-              <code className="text-[10px] font-mono text-green-700 dark:text-green-300 bg-green-500/10 rounded px-2 py-0.5">
-                sigkey=uri
-              </code>
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Verifier learns a verifiable identifier — an HTTPS origin or an issuer-signed JWT.
-              This is how AAuth tokens (agent/resource/auth) are presented.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <code className="text-[11px] font-mono text-green-700 dark:text-green-300 bg-green-500/10 rounded px-2 py-0.5">
-                sig=jwks_uri
-              </code>
-              <code className="text-[11px] font-mono text-green-700 dark:text-green-300 bg-green-500/10 rounded px-2 py-0.5">
                 sig=jwt
               </code>
             </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Agents MUST use <code className="text-[10px]">jwt</code> for AAuth resource, PS and AS
+              requests, and MUST NOT use <code className="text-[10px]">jwks_uri</code> or{" "}
+              <code className="text-[10px]">hwk</code>. A resource that acts as an agent to reach a
+              downstream resource signs as an agent too, with its own agent token.
+            </p>
+          </div>
+          <div className="rounded-xl border border-orange-500/40 bg-orange-500/5 p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-orange-700 dark:text-orange-300">Servers</p>
+              <code className="text-[11px] font-mono text-orange-700 dark:text-orange-300 bg-orange-500/10 rounded px-2 py-0.5">
+                sig=jwks_uri
+              </code>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              A PS, AS, AP or resource making a request this protocol defines in its own right MUST
+              use <code className="text-[10px]">jwks_uri</code>, with <code className="text-[10px]">id</code>{" "}
+              set to its issuer and <code className="text-[10px]">dwk</code> to its metadata document:{" "}
+              <code className="text-[10px]">aauth-person.json</code>, <code className="text-[10px]">aauth-access.json</code>,{" "}
+              <code className="text-[10px]">aauth-agent.json</code> or <code className="text-[10px]">aauth-resource.json</code>.
+            </p>
           </div>
         </div>
         <p className="text-[11px] text-muted-foreground">
-          The tier values (<code className="text-[10px]">jkt</code>, <code className="text-[10px]">uri</code>)
-          are what a resource asks for in its <code className="text-[10px]">Accept-Signature: sigkey=…</code> challenge.
+          A server states what it accepts with <code className="text-[10px]">Accept-Signature-Scheme</code>{" "}
+          and <code className="text-[10px]">Accept-Signature-Alg</code>, and rejects any other scheme with{" "}
+          <code className="text-[10px]">unsupported_scheme</code>.
         </p>
       </section>
 
@@ -223,6 +229,14 @@ export default function SchemesPage() {
                 </span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{s.reason}</p>
+              {s.href && (
+                <Link
+                  href={s.href}
+                  className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  What happens if an agent tries it <ArrowRight className="h-3 w-3" />
+                </Link>
+              )}
             </div>
           ))}
         </div>
@@ -247,11 +261,11 @@ export default function SchemesPage() {
             </thead>
             <tbody>
               {[
-                { label: "Reveals identity", values: [false, false, true, true] },
-                { label: "Requires network fetch", values: [false, false, true, "maybe"] },
-                { label: "Embeds a JWT", values: [false, true, false, true] },
-                { label: "Hardware-backed (typical)", values: [false, true, false, false] },
-                { label: "Carries AAuth token", values: [false, false, false, true] },
+                { label: "Identifies the signer", values: [true, true, false] },
+                { label: "Key discovered through metadata and JWKS", values: [true, true, false] },
+                { label: "Embeds a JWT", values: [true, false, true] },
+                { label: "Hardware-backed (typical)", values: [false, false, true] },
+                { label: "Carries an AAuth token", values: [true, false, false] },
               ].map((row, i) => (
                 <tr key={row.label} className={`border-b border-border ${i % 2 ? "bg-muted/10" : ""}`}>
                   <td className="px-5 py-3 text-xs text-muted-foreground">{row.label}</td>
@@ -260,11 +274,6 @@ export default function SchemesPage() {
                       <div className="flex justify-center">
                         {v === true && <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />}
                         {v === false && <XCircle className="h-4 w-4 text-zinc-700" />}
-                        {v === "maybe" && (
-                          <span className="text-[10px] font-mono text-muted-foreground">
-                            if iss+dwk present
-                          </span>
-                        )}
                       </div>
                     </td>
                   ))}

@@ -5,11 +5,14 @@ import { Copy, Check, ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const HEADER_TOOLTIPS: Record<string, string> = {
-  "Signature-Key": "Binds the signing key to the request. Format: sig=<scheme>;id=<uri>;kid=<kid>",
+  "Signature-Key": "Conveys the signing key, exactly one member. Agents use sig=jwt;jwt=\"<token>\" (agent, person or auth token). Servers use sig=jwks_uri;id=<issuer>;dwk=<metadata>;kid=<kid>",
   "Signature-Input": "Declares which components are covered by the signature and signature parameters",
   "Signature": "The actual HTTP message signature value (base64url encoded)",
-  "Accept-Signature": "Challenge from resource — specifies which signing scheme is required",
-  "AAuth-Requirement": "A challenge naming what the recipient needs: agent-token, person-token, auth-token (with a resource token), interaction, clarification, claims, approval or payment",
+  "Accept-Signature": "RFC 9421: asks for a signature over the listed components. Accepted schemes and algorithms are stated in Accept-Signature-Scheme and Accept-Signature-Alg",
+  "Accept-Signature-Scheme": "The Signature-Key schemes the server accepts, in preference order. For AAuth agents: jwt",
+  "Accept-Signature-Alg": "The signature algorithms the server accepts, as JOSE identifiers such as Ed25519, ES256",
+  "Signature-Error": "Why a signature was rejected, for example error=unsupported_scheme. The header, not the body, is authoritative",
+  "AAuth-Requirement": "A challenge naming what the recipient needs: agent-token, person-token, auth-token (with a resource token), interaction, clarification, claims, or approval",
   "AAuth-Access": "Carries the session token a resource issues for its own consumption in resource-managed access. Opaque to the agent; returned on the Authorization header as `AAuth <token>`.",
   "AAuth-Capabilities": "Lists capabilities the agent supports (e.g. clarification, interaction)",
   "Content-Type": "Media type of the request/response body",
@@ -21,6 +24,9 @@ const AAUTH_HEADER_KEYS = new Set([
   "signature-input",
   "signature",
   "accept-signature",
+  "accept-signature-scheme",
+  "accept-signature-alg",
+  "signature-error",
   "aauth-requirement",
   "aauth-access",
   "aauth-capabilities",

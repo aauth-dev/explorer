@@ -20,6 +20,10 @@
 //    change, the token is re-signed with a deterministic demo key, so it carries a
 //    real signature. The demo keys are not published: the signatures are illustrative.
 //    `signature_b64` is the third segment of `raw`.
+//  - A jkt-jwt delegation JWT is self-issued (OpenID Signature Keys, jkt-jwt): `typ` is
+//    `jkt-s256+jwt`, the header carries the signing key as `jwk` and no `kid`, and `iss` is
+//    that key's thumbprint URI, `urn:openid:sk:jkt:sha-256:<thumbprint>`. The key is a demo
+//    key named by the JWT's `jti`, so header `jwk`, `iss` and the signature agree.
 //  - An R3 document's `r3_s256` is recomputed when the document changed (vocabulary URNs).
 //  - A request's Content-Digest is the SHA-256 of its body as shown, serialized as compact
 //    JSON (RFC 9530). The signature base of the same step is updated to match.
@@ -109,14 +113,38 @@ function demoKey(alg, label) {
   return key;
 }
 
-function sign(header, payload) {
+function sign(header, payload, label) {
   const input = `${b64uJson(header)}.${b64uJson(payload)}`;
-  const key = demoKey(header.alg, header.kid ?? payload.iss ?? "default");
+  const key = demoKey(header.alg, label ?? header.kid ?? payload.iss ?? "default");
   const sig =
     header.alg === "ES256"
       ? crypto.sign("sha256", Buffer.from(input), { key, dsaEncoding: "ieee-p1363" })
       : crypto.sign(null, Buffer.from(input), key);
   return `${input}.${b64u(sig)}`;
+}
+
+// RFC 7638 JWK Thumbprint over the required members, SHA-256.
+function thumbprint(jwk) {
+  const req = jwk.kty === "EC" ? ["crv", "kty", "x", "y"] : jwk.kty === "OKP" ? ["crv", "kty", "x"] : ["e", "kty", "n"];
+  return sha256(JSON.stringify(Object.fromEntries(req.map((k) => [k, jwk[k]]))));
+}
+
+// A jkt-jwt delegation JWT signs with the key in its own header. Derive that key from the
+// JWT's jti, put its public part in the header, and set iss to its thumbprint URI.
+// Returns the label to sign with, or undefined for any other token.
+function fixJktJwt(o) {
+  if (o.header.typ === "jkt+jwt") o.header.typ = "jkt-s256+jwt";
+  if (o.header.typ !== "jkt-s256+jwt") return undefined;
+  const label = `jkt-jwt:${o.payload.jti ?? o.name ?? "default"}`;
+  const pub = crypto.createPublicKey(demoKey(o.header.alg, label)).export({ format: "jwk" });
+  const jwk = { kty: pub.kty, crv: pub.crv, x: pub.x, ...(pub.y ? { y: pub.y } : {}), alg: o.header.alg };
+  const { kid, ...rest } = o.header; // jkt-jwt names no kid: the key is in the header
+  void kid;
+  o.header = { typ: rest.typ, alg: rest.alg, jwk };
+  const { iss, ...payload } = o.payload;
+  void iss;
+  o.payload = { iss: `urn:openid:sk:jkt:sha-256:${thumbprint(jwk)}`, ...payload };
+  return label;
 }
 
 // ── Encoded-header rewriting for JWT strings outside token objects ─────────
@@ -203,10 +231,11 @@ function normalize(file, doc) {
     if (o.header.typ === "aa-resource+jwt" && typeof o.payload.iat === "number" && typeof o.payload.exp === "number") {
       if (o.payload.exp - o.payload.iat > RESOURCE_TOKEN_MAX) o.payload.exp = o.payload.iat + RESOURCE_TOKEN_MAX;
     }
+    const jktLabel = fixJktJwt(o);
     const [h, p] = o.raw.split(".");
     const same = h === b64uJson(o.header) && p === b64uJson(o.payload) && o.raw.split(".").length === 3;
     if (!same) {
-      const raw = sign(o.header, o.payload);
+      const raw = sign(o.header, o.payload, jktLabel);
       rawMap.set(o.raw, raw);
       o.raw = raw;
       tokens++;
@@ -234,7 +263,9 @@ function normalize(file, doc) {
     out = fixEncodedJwtPrefix(out);
     if (out !== before) headerRewrites++;
     const n = out.length;
-    out = out.replace(/;alg="(ed25519|Ed25519|EdDSA)"/g, "");
+    // Only a parameter of a signature's inner list: `(...);created=…;alg="…"`. The hwk scheme's
+    // own `alg` parameter in a Signature-Key header is required and stays.
+    out = out.replace(/(\)(?:;[a-z]+=[^;\s"]+)*);alg="(ed25519|Ed25519|EdDSA)"/g, "$1");
     if (out.length !== n) algParams++;
     for (const m of out.matchAll(/eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g)) {
       const payload = tryJson(Buffer.from(m[0].split(".")[1], "base64url"));

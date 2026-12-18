@@ -1,8 +1,8 @@
 {
   "id": "pseudonymous",
-  "title": "Pseudonymous Signing (sig=hwk)",
-  "description": "The agent proves possession of a key without revealing its identity. The Ed25519 public key is embedded inline in the Signature-Key header (hwk). The resource verifies the signature but learns nothing about who the agent is.",
-  "spec_section": "§ HTTP Message Signatures — Pseudonymous",
+  "title": "Scheme Rejection (sig=hwk → sig=jwt)",
+  "description": "OpenID Signature Keys offers several ways to convey a signing key. AAuth allows an agent exactly one: sig=jwt, presenting a token that carries the key in cnf. Here an agent tries the inline-key hwk scheme. The resource refuses it with unsupported_scheme and names the scheme it accepts, and the agent signs again with its agent token. The key is the same both times; only how it is conveyed changes.",
+  "spec_section": "§ Keying Material / § Signature-Key Scheme Rejection",
   "category": "signing",
   "demo_phase": 1,
   "participants": [
@@ -22,7 +22,7 @@
       "step": 1,
       "from": "agent",
       "to": "resource",
-      "label": "Unsigned GET /data → 401",
+      "label": "Unsigned GET /data → 401 requirement=agent-token",
       "method": "GET",
       "url": "https://api.example/data",
       "request_headers": {
@@ -32,20 +32,17 @@
       "request_body": null,
       "response_status": 401,
       "response_headers": {
-        "Accept-Signature": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");sigkey=jkt",
-        "WWW-Authenticate": "AAuth",
-        "Content-Type": "application/json"
+        "AAuth-Requirement": "requirement=agent-token",
+        "Accept-Signature-Scheme": "jwt",
+        "Accept-Signature-Alg": "Ed25519, ES256"
       },
-      "response_body": {
-        "error": "signature_required",
-        "message": "Request must be signed"
-      },
+      "response_body": null,
       "tokens": [],
       "signature": null,
       "annotations": [
-        "Resource returns 401 + Accept-Signature challenge.",
-        "sigkey=jkt tells the agent: include your public key JWK thumbprint in Signature-Key.",
-        "Covered components (@method, @authority, @path, signature-key) must all be signed."
+        "The request carries no signature. A resource that decides on the agent's identity answers 401 with requirement=agent-token.",
+        "Accept-Signature-Scheme and Accept-Signature-Alg tell the agent what the resource accepts before it signs anything. They replace the old sigkey parameter of Accept-Signature.",
+        "AAuth-Requirement carries the requirement. AAuth never conveys its own requirements through WWW-Authenticate; a response MAY include both, and neither invalidates the other."
       ],
       "is_response": false
     },
@@ -53,31 +50,29 @@
       "step": 2,
       "from": "agent",
       "to": "resource",
-      "label": "Signed GET (sig=hwk) → 200",
+      "label": "Signed GET (sig=hwk) → 401 unsupported_scheme",
       "method": "GET",
       "url": "https://api.example/data",
       "request_headers": {
         "Host": "api.example",
         "Accept": "application/json",
-        "Signature-Key": "sig=hwk;jwk={\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"8SkOhjaTEJPL1PI1Sukzna7LZ4LtzI2lwUxnFyP_fQQ\",\"kid\":\"agent-key-1\"}",
+        "Signature-Key": "sig=hwk;kty=\"OKP\";crv=\"Ed25519\";x=\"T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U\";alg=\"Ed25519\"",
         "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
         "Signature": "sig=:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ:"
       },
       "request_body": null,
-      "response_status": 200,
+      "response_status": 401,
       "response_headers": {
-        "Content-Type": "application/json"
+        "Signature-Error": "error=unsupported_scheme",
+        "Accept-Signature-Scheme": "jwt"
       },
-      "response_body": {
-        "message": "Hello, pseudonymous agent!",
-        "note": "Agent verified by key possession — identity unknown to resource"
-      },
+      "response_body": null,
       "tokens": [],
       "signature": {
         "scheme": "hwk",
-        "signature_base": "\"@method\": GET\n\"@authority\": api.example\n\"@path\": /data\n\"signature-key\": sig=hwk;jwk={\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"8SkOhjaTEJPL1PI1Sukzna7LZ4LtzI2lwUxnFyP_fQQ\",\"kid\":\"agent-key-1\"}\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+        "signature_base": "\"@method\": GET\n\"@authority\": api.example\n\"@path\": /data\n\"signature-key\": sig=hwk;kty=\"OKP\";crv=\"Ed25519\";x=\"T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U\";alg=\"Ed25519\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
         "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
-        "signature_key": "sig=hwk;jwk={\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"8SkOhjaTEJPL1PI1Sukzna7LZ4LtzI2lwUxnFyP_fQQ\",\"kid\":\"agent-key-1\"}",
+        "signature_key": "sig=hwk;kty=\"OKP\";crv=\"Ed25519\";x=\"T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U\";alg=\"Ed25519\"",
         "covered_components": [
           "@method",
           "@authority",
@@ -86,9 +81,82 @@
         ]
       },
       "annotations": [
-        "Agent embeds its Ed25519 public key inline in Signature-Key (hwk = inline key).",
-        "No agent identifier is disclosed — pseudonymous: resource sees 'a key', not 'an agent'.",
-        "Resource verifies the signature against the inline JWK and grants access."
+        "The agent conveys its key inline with hwk: kty, crv, x and alg as separate parameters. kid MUST NOT appear, since an inline key has nothing for an identifier to select.",
+        "Agents MUST use the jwt scheme for AAuth requests, and AAuth does not use hwk at all: the agent token is the minimum AAuth credential.",
+        "The resource rejects at verification step 4 with 401 and Signature-Error: error=unsupported_scheme, naming what it accepts in Accept-Signature-Scheme. A server MUST NOT fail in a scheme-specific or undefined way on a scheme it does not take.",
+        "A resource that also serves clients outside AAuth MAY accept more schemes, and then MUST list all of them."
+      ],
+      "is_response": false
+    },
+    {
+      "step": 3,
+      "from": "agent",
+      "to": "resource",
+      "label": "Signed GET (sig=jwt, agent token) → 200",
+      "method": "GET",
+      "url": "https://api.example/data",
+      "request_headers": {
+        "Host": "api.example",
+        "Accept": "application/json",
+        "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6ImE2YWUzMDFkLTFkYzctNGI3NS04ZjhiLTU2MTIxOTc2NjRhNyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw\"",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000002",
+        "Signature": "sig=:BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ:"
+      },
+      "request_body": null,
+      "response_status": 200,
+      "response_headers": {
+        "Content-Type": "application/json"
+      },
+      "response_body": {
+        "message": "Hello, aauth:local@agent.example",
+        "jkt": "tcP75aIbpvVmzZ0P-LIZeoLua8SuE8RGM4tO_2OkRpg"
+      },
+      "tokens": [
+        {
+          "name": "Agent Token",
+          "typ": "aa-agent+jwt",
+          "raw": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6ImE2YWUzMDFkLTFkYzctNGI3NS04ZjhiLTU2MTIxOTc2NjRhNyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw",
+          "header": {
+            "alg": "Ed25519",
+            "kid": "agent-key-1",
+            "typ": "aa-agent+jwt"
+          },
+          "payload": {
+            "iss": "https://agent.example",
+            "dwk": "aauth-agent.json",
+            "sub": "aauth:local@agent.example",
+            "jti": "a6ae301d-1dc7-4b75-8f8b-5612197664a7",
+            "cnf": {
+              "jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "T_1-DXNIxIv0tFEqrD9q4LHu4VcHJgsiDPN__R1_Y2U",
+                "kid": "agent-key-1",
+                "alg": "Ed25519"
+              }
+            },
+            "iat": 1776222894,
+            "exp": 1776226494
+          },
+          "signature_b64": "lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw"
+        }
+      ],
+      "signature": {
+        "scheme": "jwt",
+        "signature_base": "\"@method\": GET\n\"@authority\": api.example\n\"@path\": /data\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6ImE2YWUzMDFkLTFkYzctNGI3NS04ZjhiLTU2MTIxOTc2NjRhNyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000002",
+        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000002",
+        "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ.eyJpc3MiOiJodHRwczovL2FnZW50LmV4YW1wbGUiLCJkd2siOiJhYXV0aC1hZ2VudC5qc29uIiwic3ViIjoiYWF1dGg6bG9jYWxAYWdlbnQuZXhhbXBsZSIsImp0aSI6ImE2YWUzMDFkLTFkYzctNGI3NS04ZjhiLTU2MTIxOTc2NjRhNyIsImNuZiI6eyJqd2siOnsia3R5IjoiT0tQIiwiY3J2IjoiRWQyNTUxOSIsIngiOiJUXzEtRFhOSXhJdjB0RkVxckQ5cTRMSHU0VmNISmdzaURQTl9fUjFfWTJVIiwia2lkIjoiYWdlbnQta2V5LTEiLCJhbGciOiJFZDI1NTE5In19LCJpYXQiOjE3NzYyMjI4OTQsImV4cCI6MTc3NjIyNjQ5NH0.lvc6--ORl0ravMXA-PgEu8Snhs8VpnHPnpjMcwHjH72934-AQb7xNktqQlCo6HG_4zVcRDO41XZsmvVhKDOTCw\"",
+        "covered_components": [
+          "@method",
+          "@authority",
+          "@path",
+          "signature-key"
+        ]
+      },
+      "annotations": [
+        "The agent signs with the same key, now presented as cnf.jwk inside its agent token under sig=jwt.",
+        "The resource verifies the agent token against its issuer's keys, then the HTTP signature with cnf.jwk. See Agent Token Verification for those steps.",
+        "There is no pseudonymous tier in AAuth: every agent request identifies the agent by the token's sub. A resource that only cares about the key can still key on its thumbprint."
       ],
       "is_response": false
     }

@@ -44,7 +44,7 @@ export default function BootstrapPage() {
       <div className="space-y-4">
         <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
           <GitBranch className="h-3.5 w-3.5" />
-          <span>AAuth Bootstrap — draft-hardt-aauth-bootstrap-01 (informational)</span>
+          <span>AAuth Bootstrap — draft-hardt-aauth-bootstrap-03 (informational)</span>
         </div>
         <h1 className="text-4xl font-bold tracking-tight">Bootstrap</h1>
         <p className="max-w-3xl text-lg text-muted-foreground leading-relaxed">

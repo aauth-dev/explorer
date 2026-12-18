@@ -11,7 +11,7 @@ const FOUNDATIONS_LINKS = [
   {
     href: "/foundations/schemes",
     label: "Signature-Key Schemes",
-    desc: "The four schemes, side-by-side",
+    desc: "jwt for agents, jwks_uri for servers",
   },
   {
     href: "/foundations/errors",
@@ -26,9 +26,9 @@ const LAYERS = [
     Icon: Radio,
     accent: "border-blue-500/35 hover:border-blue-500/55",
     iconWrap: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
-    body: "How an agent cryptographically proves who it is on every request — from pseudonymous keys (no account) to agent tokens that bind a signing key to an identifier. Built on HTTP Message Signatures and the Signature-Key header.",
+    body: "How an agent cryptographically proves who it is on every request: its agent provider issues an agent token that binds a signing key to an agent identifier, and the agent signs each request with that key. Built on HTTP Message Signatures and the Signature-Key header.",
     links: [
-      { href: "/signing/compare", label: "Compare signing modes" },
+      { href: "/signing/compare", label: "What an agent presents" },
       { href: "/foundations/schemes", label: "Signature-Key schemes" },
     ],
   },
@@ -121,18 +121,23 @@ export default function HomePage() {
       {/* Participants */}
       <section className="rounded-xl border border-border bg-card p-6 space-y-4">
         <div className="space-y-1">
-          <h2 className="font-semibold">The four server roles</h2>
+          <h2 className="font-semibold">The agent and the four server roles</h2>
           <p className="text-xs text-muted-foreground">
-            Every scenario involves some subset of these roles. Use the sidebar to drill into each
-            area.
+            The agent is the subject of every flow. Around it are four kinds of server, and every
+            scenario involves some subset of them. Use the sidebar to drill into each area.
           </p>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
           {[
             {
               label: "Agent",
               color: "bg-participant-agent",
-              desc: "Makes signed requests, holds keys, proposes missions",
+              desc: "The subject: makes signed requests, holds its key, proposes missions",
+            },
+            {
+              label: "Agent Provider",
+              color: "bg-participant-agent",
+              desc: "Issues agent tokens that bind the agent's key to its identifier",
             },
             {
               label: "Resource",
@@ -142,7 +147,7 @@ export default function HomePage() {
             {
               label: "Person Server",
               color: "bg-participant-ps",
-              desc: "Represents the person; issues person tokens, manages missions, federates to AS",
+              desc: "Represents the person; issues person tokens, manages missions, federates to the AS",
             },
             {
               label: "Access Server",
