@@ -103,7 +103,7 @@ const ADDITIONS = [
   { item: "s256 verified against the decoded mission blob bytes", with: true },
   { item: "Mission log at the PS", with: true },
   { item: "Pre-approved tools and resources (optional)", with: true },
-  { item: "Mission expiry caps every token's lifetime", with: true },
+  { item: "Mission expiry caps person and auth token lifetimes", with: true },
   { item: "Audit endpoint (requires a mission)", with: true },
   { item: "Person token before any resource token", with: true, without: true },
   { item: "HTTP Message Signatures", with: true, without: true },

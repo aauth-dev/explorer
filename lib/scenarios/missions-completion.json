@@ -1,7 +1,7 @@
 {
   "id": "missions-completion",
   "title": "Mission Update & Completion",
-  "description": "A mission has its own URL. Both of the agent's post-approval operations happen at POST {mission_endpoint}/{mission_s256}, discriminated by an `action` member: `update` records a change in the work, and `completion` proposes that the mission is finished. Completion is a lifecycle transition, not transport — creation and completion have the same shape, the agent proposes and the person decides.",
+  "description": "A mission has its own URL. Both of the agent's post-approval operations happen at POST {mission_endpoint}/{mission_s256}, discriminated by an `action` member: `update` records a change in the work, and `completion` proposes that the mission is finished. Completion is a lifecycle transition, not transport — creation and completion have the same shape, the agent proposes and the person decides. Once the person accepts, the PS terminates the mission and revokes the tokens it issued under it.",
   "spec_section": "§ Mission Update / § Mission Completion",
   "category": "missions",
   "demo_phase": 13,
@@ -12,9 +12,19 @@
       "type": "agent"
     },
     {
+      "id": "resource",
+      "label": "Resource",
+      "type": "resource"
+    },
+    {
       "id": "ps",
       "label": "Person Server",
       "type": "person-server"
+    },
+    {
+      "id": "as",
+      "label": "Access Server",
+      "type": "access-server"
     },
     {
       "id": "user",
@@ -54,7 +64,7 @@
       "step": 1,
       "from": "agent",
       "to": "ps",
-      "label": "POST /mission/{s256} {action: update} → 200 + update digest",
+      "label": "POST /mission/{s256} {action: update} → 200 {s256, update}",
       "method": "POST",
       "url": "https://ps.example/mission/jdcxo3gmFvsOil9J-NXiyx4ASlaMDAMfZRCjP7GAGH8",
       "request_headers": {
@@ -74,7 +84,8 @@
         "Content-Type": "application/json"
       },
       "response_body": {
-        "s256": "Q2h1Y2tJbnRlZ3JpdHlDaGVja1VwZGF0ZURpZ2VzdEV4YW1wbGU"
+        "s256": "GtwIZtRxFSj4litIy_p63IcA7az_Jj64Q6_KXHSPFM0",
+        "update": "eyJkZXNjcmlwdGlvbiI6IiMgU2NvcGUgb2YgdGhlIGZlZWRiYWNrIHNldCBjaGFuZ2VkXG5cblRoZSBBcHJpbCBleHBvcnQgd2FzIGluY29tcGxldGU7IDEsMjQ3IHJlY29yZHMgYXJlIGF2YWlsYWJsZSByYXRoZXIgdGhhbiB0aGUgfjkwMCBhc3N1bWVkIGF0IGFwcHJvdmFsLiBDb250aW51aW5nIHdpdGggdGhlIGxhcmdlciBzZXQg4oCUIHNhbWUgdG9vbHMsIHNhbWUgcmVwb3J0LiIsImFjY2VwdGVkX2F0IjoiMjAyNi0wNC0yMFQwOToxMjozMVoifQ"
       },
       "tokens": [
         {
@@ -125,8 +136,9 @@
         "action is REQUIRED at a mission's own URL. A PS MUST reject a missing or unrecognized action with 400 — the same discriminator the pending route uses.",
         "An update does not change the mission. The blob is immutable, mission_s256 is unchanged, and every token carrying it stays valid — which is the point: the agent keeps working while the record catches up.",
         "What it changes is the context the PS evaluates against. From acceptance onward the mission's meaning is the blob plus its accepted updates, and an audit MUST read both.",
-        "The PS returns the update's own s256 — the digest of the bytes it persisted — so the sequence of accepted updates is verifiable, not merely stored.",
-        "The PS MAY instead return 202 while the person reviews the update. Both narrowing and broadening can warrant that."
+        "On acceptance the PS returns {s256, update}. update is the bytes it persisted, base64url-encoded, including the time it accepted the update; s256 is their digest. As with the mission blob, the sequence of accepted updates is verifiable, not merely stored.",
+        "The PS MAY instead return 202 while the person reviews the update. Both narrowing and broadening can warrant that.",
+        "The PS can also refuse the update with 403 denied. A refused update leaves the mission active."
       ],
       "is_response": false
     },
@@ -267,10 +279,80 @@
         "A mission has two states: active and terminated. A terminated mission MUST NOT return to active.",
         "The PS records why, alongside the mission rather than inside the immutable blob: completed, revoked, expired, superseded or administrative. The set is open, and a reader that does not recognize a reason keeps the terminated state and treats it as an opaque audit value.",
         "Later requests naming this mission_s256 return mission_terminated, with termination_reason as an OPTIONAL member for context — expired invites proposing a new mission, revoked does not.",
-        "Existing auth tokens carrying this mission_s256 stay valid until they expire. The PS will not issue new ones.",
-        "Alternatively the person responds with follow-up questions via clarification chat and the mission stays active. That is the most common path."
+        "Whatever the reason for termination, the PS SHOULD revoke the person tokens and auth tokens it issued under the mission (steps 5 and 6). They are not simply left to expire.",
+        "Had the person asked a follow-up question, it would reach the agent through clarification chat and the mission would stay active. Had they declined without a question, this poll would answer 403 denied, and the mission would still stay active: a denied completion ends that request only."
       ],
       "is_response": false
+    },
+    {
+      "step": 5,
+      "from": "ps",
+      "to": "resource",
+      "label": "PS revokes the mission's person token at the resource → 200",
+      "method": "POST",
+      "url": "https://api.example/revoke",
+      "request_headers": {
+        "Host": "api.example",
+        "Content-Type": "application/json",
+        "Content-Digest": "sha-256=:KXdvUsmrHEDlm+kLOcTd2VHOkcMjR773ZsQwKDIhLak=:",
+        "Signature-Key": "sig=jwks_uri;id=\"https://ps.example\";dwk=\"aauth-person.json\";kid=\"ps-key-1\"",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000300",
+        "Signature": "sig=:UmV2b2NhdGlvblNpZ25lZEJ5VGhlUGVyc29uU2VydmVyRGVtb25zdHJhdGlvbk9ubHk:"
+      },
+      "request_body": {
+        "jti": "pt-32d653",
+        "exp": 1776226494
+      },
+      "response_status": 200,
+      "response_headers": {},
+      "response_body": null,
+      "tokens": [],
+      "signature": null,
+      "annotations": [
+        "The person accepted, so the PS revokes what it issued under the mission. Termination for any reason SHOULD trigger this cascade.",
+        "Only tokens carrying this mission_s256 are affected. Here that is the person token the approval response returned for https://api.example.",
+        "A person token is revoked at the resource named in its aud and at every AS the PS presented it to. The body is only jti and exp; the resource takes the issuer from the verified signature and keys the revocation on (iss, jti).",
+        "The resource has nothing downstream, so it records the pair and answers 200 with an empty body. From now on it refuses that person token and issues no resource token naming it."
+      ]
+    },
+    {
+      "step": 6,
+      "from": "ps",
+      "to": "as",
+      "label": "PS revokes the same person token at the AS → AS cascades to the auth tokens → 200",
+      "method": "POST",
+      "url": "https://as.example/revoke",
+      "request_headers": {
+        "Host": "as.example",
+        "Content-Type": "application/json",
+        "Content-Digest": "sha-256=:KXdvUsmrHEDlm+kLOcTd2VHOkcMjR773ZsQwKDIhLak=:",
+        "Signature-Key": "sig=jwks_uri;id=\"https://ps.example\";dwk=\"aauth-person.json\";kid=\"ps-key-1\"",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000300",
+        "Signature": "sig=:UmV2b2tlZEF0VGhlQWNjZXNzU2VydmVyQnlUaGVQZXJzb25TZXJ2ZXJEZW1vT25seQ:"
+      },
+      "request_body": {
+        "jti": "pt-32d653",
+        "exp": 1776226494
+      },
+      "response_status": 200,
+      "response_headers": {
+        "Content-Type": "application/json"
+      },
+      "response_body": {
+        "downstream": [
+          {
+            "recipient": "https://api.example"
+          }
+        ]
+      },
+      "tokens": [],
+      "signature": null,
+      "annotations": [
+        "The PS presented this person token to the AS when it federated, so it revokes it there too. That is how a PS ends access it federated.",
+        "The AS MUST stop issuing auth tokens against the person token, and revokes the auth tokens it already issued against it at the resource each names in aud.",
+        "Its 200 means the cascade is finished, not started. downstream lists each resource it called; an entry with no error succeeded.",
+        "In three-party access the PS issued the auth tokens itself, and revokes them at the resource directly."
+      ]
     }
   ],
   "deferred_timeline": {
@@ -299,6 +381,18 @@
         "status": 200,
         "label": "Mission terminated",
         "detail": "termination_reason=completed; the mission log is retained"
+      },
+      {
+        "step": 5,
+        "status": 200,
+        "label": "Revoked at the resource",
+        "detail": "The person token issued under the mission is refused from now on"
+      },
+      {
+        "step": 6,
+        "status": 200,
+        "label": "Revoked at the AS",
+        "detail": "The AS revokes the auth tokens it issued against that person token"
       }
     ]
   }

@@ -1,7 +1,7 @@
 {
   "id": "missions-permission",
   "title": "Permission Endpoint",
-  "description": "The permission endpoint enables agents to request permission from the PS for actions **not governed by a remote resource** — tool calls, file writes, sending messages on behalf of the user. The spec says this MAY be used **with or without a mission** (Permission Endpoint), and the without-mission case is the more important pitch: it lets the PS govern agent behavior **before any resources support AAuth**, giving users one chokepoint that sees every sensitive local action. The PS decides each request against its standing user policy and, if needed, defers to the user via the same `202 + AAuth-Requirement: interaction` pattern other AAuth endpoints use. Only `action` is required (Permission Request); `description`, `parameters`, and `mission` are optional. Toggle **With Mission** above to see how `approved_tools` (Mission Approval) bypasses the endpoint entirely and how the request binds to a mission log.",
+  "description": "The permission endpoint enables agents to request permission from the PS for actions **not governed by a remote resource** — tool calls, file writes, sending messages on behalf of the user. The spec says this MAY be used **with or without a mission** (Permission Endpoint), and the without-mission case is the more important pitch: it lets the PS govern agent behavior **before any resources support AAuth**, giving users one chokepoint that sees every sensitive local action. The PS decides each request against its standing user policy and, if needed, defers to the user via the same `202 + AAuth-Requirement: interaction` pattern other AAuth endpoints use. Only `action` is required (Permission Request); `description`, `parameters`, and `mission_s256` are optional. Toggle **With Mission** above to see how a request binds to a mission and its log. A tool in the mission's `approved_tools` (Mission Approval) needs no call at all.",
   "spec_section": "§ Permission Endpoint",
   "category": "missions",
   "demo_phase": 13,
@@ -35,9 +35,11 @@
       "method": "POST",
       "url": "https://ps.example/permission",
       "request_headers": {
+        "Host": "ps.example",
         "Content-Type": "application/json",
+        "Content-Digest": "sha-256=:xhXsllTeiF9UtYJJIUq2mG7veZ1O8NUZIVG0tQB/KFg=:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
-        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
         "Signature": "sig=:Tk9NSVNTSU9OU0VOREVNQUlMR1JBTlRFRFBPTElDWUFMTE9XU09XTkRPTUFJTlNJR05BVFVSRUJZVEVTMQ==:"
       },
       "request_body": {
@@ -88,18 +90,20 @@
       ],
       "signature": {
         "scheme": "jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /permission\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
-        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /permission\n\"content-type\": application/json\n\"content-digest\": sha-256=:xhXsllTeiF9UtYJJIUq2mG7veZ1O8NUZIVG0tQB/KFg=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
+        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
         "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "covered_components": [
           "@method",
           "@authority",
           "@path",
+          "content-type",
+          "content-digest",
           "signature-key"
         ]
       },
       "annotations": [
-        "Agent signs the request with its agent token via Signature-Key: sig=jwt (Agent Token Usage). No mission is bound — the request body has no `mission` field.",
+        "Agent signs the request with its agent token via Signature-Key: sig=jwt (Agent Token Usage). No mission is bound: the request body has no `mission_s256`.",
         "Only `action` is required (Permission Request). `description` and `parameters` are optional but recommended so the PS (and the user, if asked) can see what's being attempted.",
         "Without a mission, the PS evaluates against the user's **standing policy** at the PS — \"always allow SendEmail to my own domain\" is a reasonable default.",
         "PS decides immediately and returns 200 `permission: \"granted\"` (Permission Response). PS SHOULD still record the request even without a mission (Permission Endpoint)."
@@ -114,9 +118,11 @@
       "method": "POST",
       "url": "https://ps.example/permission",
       "request_headers": {
+        "Host": "ps.example",
         "Content-Type": "application/json",
+        "Content-Digest": "sha-256=:i7WIBDTbx52H08hl1TtXZXPDFw+Xa5eW7UvtapdGLas=:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
-        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
         "Signature": "sig=:Tk9NSVNTSU9OUFVCTElTSFRPU09DSUFMREVGRVJUT1VTRVJTSUdOQVRVUkVCWVRFU1RXTw==:"
       },
       "request_body": {
@@ -132,7 +138,7 @@
         "Location": "https://ps.example/pending/p9c4e1a2",
         "Retry-After": "2",
         "Cache-Control": "no-store",
-        "AAuth-Requirement": "requirement=interaction; url=\"https://ps.example/interact/p9c4e1a2\"; code=\"PUB7-LK29\""
+        "AAuth-Requirement": "requirement=interaction; url=\"https://ps.example/interact/p9c4e1a2\"; code=\"P7BK-29XR\""
       },
       "response_body": {
         "status": "pending"
@@ -140,13 +146,15 @@
       "tokens": [],
       "signature": {
         "scheme": "jwt",
-        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /permission\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
-        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+        "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /permission\n\"content-type\": application/json\n\"content-digest\": sha-256=:i7WIBDTbx52H08hl1TtXZXPDFw+Xa5eW7UvtapdGLas=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
+        "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
         "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
         "covered_components": [
           "@method",
           "@authority",
           "@path",
+          "content-type",
+          "content-digest",
           "signature-key"
         ]
       },
@@ -164,7 +172,7 @@
       "to": "ps",
       "label": "User opens interaction URL → consent page",
       "method": "GET",
-      "url": "https://ps.example/interact/p9c4e1a2?code=PUB7-LK29",
+      "url": "https://ps.example/interact/p9c4e1a2?code=P7BK-29XR",
       "request_headers": {
         "Host": "ps.example"
       },
@@ -220,9 +228,11 @@
       "method": "POST",
       "url": "https://ps.example/permission",
       "request_headers": {
+        "Host": "ps.example",
         "Content-Type": "application/json",
+        "Content-Digest": "sha-256=:u8ZCCZAMtY3of7tFFgXIFEMZxkIuZWOq6XUGCiRW9AE=:",
         "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
-        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+        "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
         "Signature": "sig=:REVOSUFMTk9NSVNTSU9OREVMRVRFQUxMUkVDT1JEU0RFTU9TVEFORElOR1BPTElDWURFTllTSUdO:"
       },
       "request_body": {
@@ -341,9 +351,11 @@
         "method": "POST",
         "url": "https://ps.example/permission",
         "request_headers": {
+          "Host": "ps.example",
           "Content-Type": "application/json",
+          "Content-Digest": "sha-256=:T0hERUMLLwD1CmJ40LVuTANYomeu5cauv8Fe41W0ws8=:",
           "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
-          "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+          "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
           "Signature": "sig=:V0lUSE1JU1NJT05TRU5ERU1BSUxHUkFOVEVES05PV05BVURJRU5DRUFOREFGRkVDVFNNSVNTSU9OTE9HRk9P:"
         },
         "request_body": {
@@ -396,20 +408,22 @@
         ],
         "signature": {
           "scheme": "jwt",
-          "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /permission\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
-          "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+          "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /permission\n\"content-type\": application/json\n\"content-digest\": sha-256=:T0hERUMLLwD1CmJ40LVuTANYomeu5cauv8Fe41W0ws8=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
+          "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
           "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
           "covered_components": [
             "@method",
             "@authority",
             "@path",
+            "content-type",
+            "content-digest",
             "signature-key"
           ]
         },
         "annotations": [
           "mission_s256 is OPTIONAL on the permission endpoint. When present, the PS evaluates the request against the mission context and the log history.",
-          "SendEmail is on the mission's approved_tools list, so the PS decides immediately: 200 permission=granted.",
-          "Nothing in the protocol enforces approved_tools — it is what the person agreed to in advance, and the PS is free to ask anyway.",
+          "SendEmail is not in approved_tools (FeedbackReader, ReportWriter), so the agent asks. Emailing the finished report to the person fits the mission, so the PS grants it at once: 200 permission=granted.",
+          "A tool in approved_tools needs no call here: the person agreed to it in advance. Nothing in the protocol enforces that list; it guides the agent and the PS.",
           "The PS records the request and the response in the mission log."
         ],
         "is_response": false
@@ -422,9 +436,11 @@
         "method": "POST",
         "url": "https://ps.example/permission",
         "request_headers": {
+          "Host": "ps.example",
           "Content-Type": "application/json",
+          "Content-Digest": "sha-256=:WKILZmL0R6fTWYbd9DdIJqAkKcawKxWAcjJHmP7QgqE=:",
           "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
-          "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+          "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
           "Signature": "sig=:V0lUSE1JU1NJT05QVUJMSVNIVE9TT0NJQUxERUZFUlRPVVNFUlNJR05BVFVSRUJZVEVTVFdP:"
         },
         "request_body": {
@@ -441,7 +457,7 @@
           "Location": "https://ps.example/pending/p9c4e1a2",
           "Retry-After": "2",
           "Cache-Control": "no-store",
-          "AAuth-Requirement": "requirement=interaction; url=\"https://ps.example/interact/p9c4e1a2\"; code=\"PUB7-LK29\""
+          "AAuth-Requirement": "requirement=interaction; url=\"https://ps.example/interact/p9c4e1a2\"; code=\"P7BK-29XR\""
         },
         "response_body": {
           "status": "pending"
@@ -449,20 +465,22 @@
         "tokens": [],
         "signature": {
           "scheme": "jwt",
-          "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /permission\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
-          "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+          "signature_base": "\"@method\": POST\n\"@authority\": ps.example\n\"@path\": /permission\n\"content-type\": application/json\n\"content-digest\": sha-256=:WKILZmL0R6fTWYbd9DdIJqAkKcawKxWAcjJHmP7QgqE=:\n\"signature-key\": sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
+          "signature_input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
           "signature_key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
           "covered_components": [
             "@method",
             "@authority",
             "@path",
+            "content-type",
+            "content-digest",
             "signature-key"
           ]
         },
         "annotations": [
           "Publishing externally is outside `approved_tools` AND outside the spirit of \"analyze and report internally,\" so the PS cannot decide alone.",
           "Standard deferred-response pattern (Deferred Responses) — same shape as the no-mission case.",
-          "User consent prompt may include an \"add to approved_tools\" affordance — but that produces a NEW s256 (mission supersession, see Out-of-Bounds demo)."
+          "Whatever the person decides goes into the mission log. It does not change the blob, so the mission's s256 stays the same."
         ],
         "is_response": false
       },
@@ -472,7 +490,7 @@
         "to": "ps",
         "label": "User opens interaction URL → consent page (mission context shown)",
         "method": "GET",
-        "url": "https://ps.example/interact/p9c4e1a2?code=PUB7-LK29",
+        "url": "https://ps.example/interact/p9c4e1a2?code=P7BK-29XR",
         "request_headers": {
           "Host": "ps.example"
         },
@@ -481,12 +499,12 @@
         "response_headers": {
           "Content-Type": "text/html"
         },
-        "response_body": "<div class=\"consent-page\"><h1>Agent requests permission to perform an action</h1><p>The agent <strong>aauth:local@agent.example</strong> is operating under the mission <em>Analyze Q2 Customer Feedback</em>.</p><p>It is asking to perform:</p><ul><li><strong>action:</strong> <code>PublishToSocial</code></li><li><strong>channel:</strong> linkedin</li><li><strong>preview:</strong> &ldquo;Q2 customer feedback highlights — see thread for the top three themes…&rdquo;</li></ul><p>This action was not pre-approved when you accepted the mission. Allow it?</p><div class=\"actions\"><button class=\"approve\">Approve once</button><button class=\"approve-add\">Approve &amp; add to approved tools</button><button class=\"deny\">Deny</button></div></div>",
+        "response_body": "<div class=\"consent-page\"><h1>Agent requests permission to perform an action</h1><p>The agent <strong>aauth:local@agent.example</strong> is operating under the mission <em>Analyze Q2 Customer Feedback</em>.</p><p>It is asking to perform:</p><ul><li><strong>action:</strong> <code>PublishToSocial</code></li><li><strong>channel:</strong> linkedin</li><li><strong>preview:</strong> &ldquo;Q2 customer feedback highlights — see thread for the top three themes…&rdquo;</li></ul><p>This action was not pre-approved when you accepted the mission. Allow it?</p><div class=\"actions\"><button class=\"approve\">Approve once</button><button class=\"approve-mission\">Approve for the rest of this mission</button><button class=\"deny\">Deny</button></div></div>",
         "tokens": [],
         "signature": null,
         "annotations": [
           "Same consent flow as the no-mission case — but the page surfaces the mission title so the user has full context.",
-          "\"Add to approved_tools\" extends the mission, which produces a NEW s256 (supersession). See Out-of-Bounds demo for that pattern."
+          "Approving records the decision in the mission log; the blob and its s256 do not change. If the work outgrows the description, the agent records a mission update or proposes a new mission."
         ],
         "is_response": false
       },
@@ -527,9 +545,11 @@
         "method": "POST",
         "url": "https://ps.example/permission",
         "request_headers": {
+          "Host": "ps.example",
           "Content-Type": "application/json",
+          "Content-Digest": "sha-256=:OjaNdBM5Sn+rPEuVVjRgD00CTkQR1PVNVOeBCYutSdI=:",
           "Signature-Key": "sig=jwt;jwt=\"eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoiYWdlbnQta2V5LTEiLCJ0eXAiOiJhYS1hZ2VudCtqd3QifQ…\"",
-          "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"signature-key\");created=1700000000",
+          "Signature-Input": "sig=(\"@method\" \"@authority\" \"@path\" \"content-type\" \"content-digest\" \"signature-key\");created=1700000000",
           "Signature": "sig=:V0lUSE1JU1NJT05ERUxFVEVBTExSRUNPUkRTREVOSUVET1VUT0ZTQ09QRVBPTElDWVNJR05DUlVOQ0g=:"
         },
         "request_body": {
